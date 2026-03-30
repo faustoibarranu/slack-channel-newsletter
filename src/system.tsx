@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import type { ServerClient } from 'protocols';
+import type { ServerClient } from '@/protocols';
 
 export interface System {
   serverClient: ServerClient;

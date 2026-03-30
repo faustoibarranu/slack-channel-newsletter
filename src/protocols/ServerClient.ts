@@ -1,11 +1,8 @@
-export interface Item {
-  id: string;
-  [key: string]: unknown;
-}
+import type { ItemResponse } from '@/wire';
 
 export interface ServerClient {
-  getItems(): Promise<Item[]>;
-  getItem(id: string): Promise<Item | null>;
-  createItem(data: Record<string, unknown>): Promise<Item>;
+  getItems(): Promise<ItemResponse[]>;
+  getItem(id: string): Promise<ItemResponse | null>;
+  createItem(data: Record<string, unknown>): Promise<ItemResponse>;
   deleteItem(id: string): Promise<void>;
 }

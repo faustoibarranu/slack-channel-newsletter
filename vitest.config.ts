@@ -6,12 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      diplomat: path.resolve(__dirname, 'src/diplomat'),
-      protocols: path.resolve(__dirname, 'src/protocols'),
-      infra: path.resolve(__dirname, 'src/infra'),
-      adapters: path.resolve(__dirname, 'src/adapters'),
-      models: path.resolve(__dirname, 'src/models'),
-      wire: path.resolve(__dirname, 'src/wire'),
+      '@': path.resolve(__dirname, 'src'),
     },
   },
   test: {

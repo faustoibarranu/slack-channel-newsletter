@@ -1,14 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import WelcomePage from '../WelcomePage';
-import { ThemeProvider } from 'diplomat/presentation/context/ThemeContext';
-import 'diplomat/presentation/i18n';
+import { MemoryRouter } from 'react-router-dom';
+import WelcomePage from '@/diplomat/presentation/pages/Welcome';
+import { ThemeProvider } from '@/diplomat/presentation/context/ThemeContext';
+import '@/diplomat/presentation/i18n';
 
 function renderWelcome() {
   return render(
-    <ThemeProvider>
-      <WelcomePage />
-    </ThemeProvider>,
+    <MemoryRouter>
+      <ThemeProvider>
+        <WelcomePage />
+      </ThemeProvider>
+    </MemoryRouter>,
   );
 }
 

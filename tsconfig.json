@@ -17,12 +17,7 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": "./src",
     "paths": {
-      "diplomat/*": ["diplomat/*"],
-      "protocols/*": ["protocols/*"],
-      "infra/*": ["infra/*"],
-      "adapters/*": ["adapters/*"],
-      "models/*": ["models/*"],
-      "wire/*": ["wire/*"]
+      "@/*": ["./*"]
     }
   },
   "include": ["src"]

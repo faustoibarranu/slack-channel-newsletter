@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '../ThemeContext';
 
@@ -11,6 +11,10 @@ function TestConsumer() {
     </div>
   );
 }
+
+beforeEach(() => {
+  localStorage.clear();
+});
 
 describe('ThemeContext', () => {
   it('provides default light theme (matchMedia returns false)', () => {
@@ -39,6 +43,20 @@ describe('ThemeContext', () => {
     fireEvent.click(btn);
     expect(screen.getByTestId('mode').textContent).toBe('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
+  });
+
+  it('persists theme to localStorage', () => {
+    render(
+      <ThemeProvider>
+        <TestConsumer />
+      </ThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'toggle' }));
+    expect(localStorage.getItem('app-theme')).toBe('dark');
+
+    fireEvent.click(screen.getByRole('button', { name: 'toggle' }));
+    expect(localStorage.getItem('app-theme')).toBe('light');
   });
 
   it('throws when useTheme is used outside provider', () => {

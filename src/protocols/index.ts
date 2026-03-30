@@ -1,1 +1,1 @@
-export type { ServerClient, Item } from './ServerClient';
+export type { ServerClient } from './ServerClient';

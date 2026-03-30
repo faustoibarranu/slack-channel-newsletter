@@ -46,23 +46,58 @@ Follows a **diplomat/hexagonal** pattern with strict layer separation:
 
 | Layer | Path | Purpose |
 |-------|------|---------|
-| **protocols** | `src/protocols/` | Interfaces — `ServerClient`, `Item`. No implementations. |
-| **infra** | `src/infra/` | `httpServerClient.ts` — `fetch()`-based `ServerClient` implementation. Uses `config.api()` for URL building. |
-| **diplomat** | `src/diplomat/` | Domain helpers (`serverClient.ts`) + entire presentation layer. |
-| **presentation** | `src/diplomat/presentation/` | React components, theme, i18n, hooks, styles. |
-| **adapters** | `src/adapters/` | Wire-to-model converters (stub — extend when adding features). |
-| **models** | `src/models/` | Domain types (stub). |
-| **wire** | `src/wire/` | API response/request shapes (stub). |
+| **protocols** | `src/protocols/` | Interfaces — `ServerClient`. No implementations. |
+| **infra** | `src/infra/` | `httpServerClient.ts` — `fetch()`-based `ServerClient` implementation. Returns wire types. |
+| **diplomat** | `src/diplomat/` | Domain helpers (`serverClient.ts`) — calls infra, converts wire → model via adapters. |
+| **presentation** | `src/diplomat/presentation/` | All UI: layout, pages, components, theme, i18n, hooks, styles. |
+| **controllers** | `src/controllers/` | Action orchestrators — coordinate multi-step flows (API + UI feedback + navigation). |
+| **factories** | `src/factories/` | Composition root — `makeSystem()` builds the System (DI wiring). |
+| **adapters** | `src/adapters/` | Wire-to-model converters (`wireToItem`). |
+| **models** | `src/models/` | Domain types — camelCase, UI-friendly (`Item`). |
+| **wire** | `src/wire/` | API response shapes — snake_case, server-aligned (`ItemResponse`). |
 
 Key files:
 - `src/config.ts` — `BASE_PATH` from `import.meta.env.BASE_URL` + `api()` helper.
-- `src/system.tsx` — `SystemProvider` / `useSystem()` — React context for dependency injection of `ServerClient`.
-- `src/App.tsx` — Provider chain: ThemeProvider → SystemProvider → Ant ConfigProvider → Layout → Page.
+- `src/system.tsx` — `SystemProvider` / `useSystem()` — React context for dependency injection.
+- `src/factories/system.ts` — `makeSystem()` — composition root that builds infra and returns the System.
+- `src/routes.tsx` — React Router routes with `React.lazy` + `Suspense`. Layout uses `<Outlet />`.
+- `src/App.tsx` — Provider chain: ThemeProvider → SystemProvider → ConfigProvider → ErrorBoundary → Router.
 - `src/main.tsx` — `BrowserRouter` with `basename={BASE_PATH}`.
 
-### Path aliases
+### Presentation structure
 
-Both `tsconfig.json` and `vite.config.ts` define aliases: `diplomat/*`, `protocols/*`, `infra/*`, `adapters/*`, `models/*`, `wire/*` — all resolve to `src/<name>/*`. Use bare aliases in imports (e.g. `import { useTheme } from 'diplomat/presentation/context/ThemeContext'`).
+```
+src/diplomat/presentation/
+├── layout/          # App shell (header, content area, Outlet)
+├── pages/           # One folder per route (e.g. pages/Welcome/index.tsx)
+├── components/      # Reusable UI pieces (ErrorBoundary, Common/NuLogo)
+├── context/         # ThemeContext (dark mode, persisted to localStorage)
+├── hooks/           # useApi and custom hooks
+├── i18n/            # i18next setup + locales (en, es, pt-BR)
+├── theme/           # nuds.ts (Nu palette + Ant Design tokens)
+└── styles/          # Global CSS, fonts
+```
+
+### Data flow (hexagonal)
+
+```
+Server API → infra/httpServerClient (fetch, returns wire types)
+  → diplomat/serverClient (calls infra, converts via adapters)
+    → wire/ItemResponse → adapters/wireToItem → models/Item
+      → presentation (consumes domain models)
+```
+
+### Path alias
+
+`@/*` resolves to `src/*`. Use it for ALL cross-layer imports:
+
+```typescript
+import type { ServerClient } from '@/protocols';
+import { useTheme } from '@/diplomat/presentation/context/ThemeContext';
+import { makeSystem } from '@/factories/system';
+```
+
+Configured in `tsconfig.json`, `vite.config.ts`, and `vitest.config.ts`.
 
 ## Coding conventions
 
@@ -73,6 +108,7 @@ Both `tsconfig.json` and `vite.config.ts` define aliases: `diplomat/*`, `protoco
 - **No hardcoded paths** — Use `config.api('/path')` for API URLs. Use `BASE_PATH` from config, never a string literal.
 - **DynamoDB single-table** — All entities use the same table. Prefix PK/SK with entity name (e.g. `USER#`, `ITEM#`).
 - **Express route order matters** — Health checks first, then API, then static, then SPA fallback, then bare-path redirect.
+- **Wire types use snake_case** (matching API), **models use camelCase** (matching UI). Adapters convert between them.
 
 ## Testing
 
@@ -106,8 +142,9 @@ These are non-negotiable platform requirements:
 
 ## When extending this template
 
-1. **New page** — Add a route in `App.tsx` using `react-router-dom`. Put the component in `src/diplomat/presentation/components/`.
-2. **New API endpoint** — Add the route in `server/app.js` under `${BASE_PATH}/api/`. Add corresponding db function in `server/db.js`. Update `ServerClient` interface in `src/protocols/ServerClient.ts` and implement in `src/infra/httpServerClient.ts`.
+1. **New page** — Create `src/diplomat/presentation/pages/MyPage/index.tsx`. Add a `<Route>` in `src/routes.tsx`. Lazy-load with `React.lazy`.
+2. **New API endpoint** — Add the route in `server/app.js`. Add db function in `server/db.js`. Add wire type in `src/wire/in/`. Add model in `src/models/`. Add adapter in `src/adapters/`. Update `ServerClient` in `src/protocols/` and implement in `src/infra/`.
 3. **New DynamoDB entity** — Add new PK prefix (e.g. `USER#`) in `server/db.js`. Keep the same table.
 4. **New i18n strings** — Add keys to all three locale files (`en.ts`, `es.ts`, `pt-BR.ts`).
 5. **New test** — Co-locate in `__tests__/` next to the source file. Server tests inject mock db via `createApp()`.
+6. **New controller** — Create in `src/controllers/` for multi-step actions (API call + notification + navigation).
