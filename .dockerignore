@@ -1,0 +1,6 @@
+node_modules
+dist
+.turinglab
+.git
+*.md
+docker-compose.yml

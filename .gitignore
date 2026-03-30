@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.turinglab/state.json
+*.db
+*.db-shm
+*.db-wal
+.env
+.DS_Store
