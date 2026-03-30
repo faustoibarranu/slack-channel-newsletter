@@ -12,6 +12,7 @@ npm run build          # Vite production build → dist/
 npm run start          # Start Express only (serves dist/ + API)
 npm test               # Run all tests (Vitest)
 npm run test:watch     # Run tests in watch mode
+npm run lint           # ESLint (TypeScript + React rules)
 npx tsc --noEmit       # Type-check without emitting
 ```
 

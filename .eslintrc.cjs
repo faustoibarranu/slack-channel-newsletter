@@ -45,4 +45,12 @@ module.exports = {
       }
     ]
   },
+  overrides: [
+    {
+      files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
+      rules: {
+        '@typescript-eslint/unbound-method': 'off',
+      },
+    },
+  ],
 }
