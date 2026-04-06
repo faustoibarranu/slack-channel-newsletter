@@ -9,12 +9,7 @@ export default defineConfig({
   base: `${basePath}/`,
   resolve: {
     alias: {
-      diplomat: path.resolve(__dirname, 'src/diplomat'),
-      protocols: path.resolve(__dirname, 'src/protocols'),
-      infra: path.resolve(__dirname, 'src/infra'),
-      adapters: path.resolve(__dirname, 'src/adapters'),
-      models: path.resolve(__dirname, 'src/models'),
-      wire: path.resolve(__dirname, 'src/wire'),
+      '@': path.resolve(__dirname, 'src'),
     },
   },
   server: {
@@ -22,6 +17,19 @@ export default defineConfig({
     proxy: {
       [`${basePath}/api`]: {
         target: 'http://localhost:3001',
+      },
+    },
+  },
+  build: {
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'antd-icons': ['@ant-design/icons'],
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          antd: ['antd'],
+          i18n: ['i18next', 'react-i18next'],
+        },
       },
     },
   },

@@ -1,21 +1,16 @@
-import type { ReactNode } from 'react';
 import { Layout as AntLayout, Typography, Switch, Flex, Select, theme } from 'antd';
 import { SunOutlined, MoonOutlined, GlobalOutlined } from '@ant-design/icons';
+import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { useTheme } from 'diplomat/presentation/context/ThemeContext';
-import { SUPPORTED_LANGUAGES } from 'diplomat/presentation/i18n';
-import { NuLogo } from 'diplomat/presentation/components/Common';
+import { useTheme } from '@/diplomat/presentation/context/ThemeContext';
+import { SUPPORTED_LANGUAGES } from '@/diplomat/presentation/i18n';
+import { NuLogo } from '@/diplomat/presentation/components/Common';
 
 const { Header, Content } = AntLayout;
 const { Title } = Typography;
 
-interface AppLayoutProps {
-  children: ReactNode;
-  title?: string;
-}
-
-export default function AppLayout({ children, title }: AppLayoutProps) {
+export default function AppLayout() {
   const { isDark, toggleTheme } = useTheme();
   const { token } = theme.useToken();
   const { t, i18n } = useTranslation();
@@ -34,7 +29,7 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
           <Flex gap={12} align="center">
             <NuLogo size={28} color="#fff" />
             <Title level={4} style={{ margin: 0, color: '#fff' }}>
-              {title ?? t('layout.title')}
+              {t('layout.title')}
             </Title>
           </Flex>
           <Flex gap={12} align="center">
@@ -68,7 +63,7 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
           overscrollBehavior: 'none',
         }}
       >
-        {children}
+        <Outlet />
       </Content>
     </AntLayout>
   );

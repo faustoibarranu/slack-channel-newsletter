@@ -1,5 +1,6 @@
-import { api } from '../config';
-import type { ServerClient, Item } from 'protocols';
+import { api } from '@/config';
+import type { ServerClient } from '@/protocols';
+import type { ItemResponse } from '@/wire';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(api(path), {
@@ -16,10 +17,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function createServerClient(): ServerClient {
   return {
-    getItems: () => request<Item[]>('/items'),
-    getItem: (id) => request<Item | null>(`/items/${id}`),
+    getItems: () => request<ItemResponse[]>('/items'),
+    getItem: (id) => request<ItemResponse | null>(`/items/${id}`),
     createItem: (data) =>
-      request<Item>('/items', { method: 'POST', body: JSON.stringify(data) }),
+      request<ItemResponse>('/items', { method: 'POST', body: JSON.stringify(data) }),
     deleteItem: (id) =>
       request<void>(`/items/${id}`, { method: 'DELETE' }),
   };

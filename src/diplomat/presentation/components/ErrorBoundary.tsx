@@ -1,6 +1,6 @@
 import { Component, type ReactNode, type ErrorInfo } from 'react';
 import { Result, Button } from 'antd';
-import i18n from 'diplomat/presentation/i18n';
+import i18n from '@/diplomat/presentation/i18n';
 
 interface ErrorBoundaryState {
   hasError: boolean;

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ErrorBoundary from '../ErrorBoundary';
-import 'diplomat/presentation/i18n';
+import '@/diplomat/presentation/i18n';
 
 let shouldThrow = false;
 

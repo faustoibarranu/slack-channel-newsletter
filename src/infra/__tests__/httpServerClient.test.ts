@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createServerClient } from '../httpServerClient';
-import type { ServerClient } from 'protocols';
+import type { ServerClient } from '@/protocols';
 
 const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
-vi.mock('../../config', () => ({
+vi.mock('@/config', () => ({
   BASE_PATH: '/test-app',
   api: (path: string) => `/test-app/api${path}`,
 }));
@@ -36,7 +36,7 @@ beforeEach(() => {
 describe('createServerClient', () => {
   describe('getItems', () => {
     it('fetches items list', async () => {
-      const items = [{ id: '1', name: 'A' }];
+      const items = [{ id: '1', name: 'A', created_at: '2026-01-01', updated_at: '2026-01-01' }];
       mockFetch.mockReturnValue(jsonResponse(items));
 
       const result = await client.getItems();
@@ -50,7 +50,7 @@ describe('createServerClient', () => {
 
   describe('getItem', () => {
     it('fetches single item', async () => {
-      const item = { id: '42', name: 'B' };
+      const item = { id: '42', name: 'B', created_at: '2026-01-01', updated_at: '2026-01-01' };
       mockFetch.mockReturnValue(jsonResponse(item));
 
       const result = await client.getItem('42');
@@ -64,7 +64,7 @@ describe('createServerClient', () => {
 
   describe('createItem', () => {
     it('posts new item', async () => {
-      const created = { id: 'new', name: 'C' };
+      const created = { id: 'new', name: 'C', created_at: '2026-01-01', updated_at: '2026-01-01' };
       mockFetch.mockReturnValue(jsonResponse(created, 201));
 
       const result = await client.createItem({ name: 'C' });

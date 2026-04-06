@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { api, BASE_PATH } from '../config';
+import { api, BASE_PATH } from '@/config';
 
 describe('config', () => {
   it('BASE_PATH is derived from Vite BASE_URL without trailing slash', () => {
