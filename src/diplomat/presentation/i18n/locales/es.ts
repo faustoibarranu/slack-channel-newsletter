@@ -1,12 +1,12 @@
 const es = {
   layout: {
-    title: 'TuringLab App',
+    title: 'AI Lab App',
   },
 
   welcome: {
-    heroTitle: 'TuringLab Webapp Template',
+    heroTitle: 'AI Lab Webapp Template',
     heroDescription:
-      'Crea tu propia aplicación web en TuringHosting — sin necesidad de experiencia en programación. Solo abre este proyecto en tu agente de IA y empieza a describir lo que quieres.',
+      'Crea tu propia aplicación web en AI Hosting — sin necesidad de experiencia en programación. Solo abre este proyecto en tu agente de IA y empieza a describir lo que quieres.',
     whatsIncluded: 'Qué incluye',
     gettingStarted: 'Primeros Pasos',
 
@@ -39,7 +39,7 @@ const es = {
       docker: {
         title: 'Docker + Deploy',
         description:
-          'Dockerfile multi-stage listo para TuringHosting. Despliega con un solo comando.',
+          'Dockerfile multi-stage listo para AI Hosting. Despliega con un solo comando.',
       },
     },
 
@@ -65,9 +65,9 @@ const es = {
           '¿No te gusta algo? ¿Quieres una nueva funcionalidad? Solo dile al agente: <i>"Cambia los colores"</i>, <i>"Agrega un gráfico"</i>, <i>"Agrega un botón de eliminar"</i>. Sigue hasta que estés satisfecho.',
       },
       deploy: {
-        title: 'Despliega en TuringHosting',
+        title: 'Despliega en AI Hosting',
         description:
-          'Cuando estés satisfecho con el resultado, dile al agente: <i>"Despliega mi aplicación"</i>. Compilará la imagen Docker y la desplegará en TuringHosting para que tu equipo pueda usarla.',
+          'Cuando estés satisfecho con el resultado, dile al agente: <i>"Despliega mi aplicación"</i>. Compilará la imagen Docker y la desplegará en AI Hosting para que tu equipo pueda usarla.',
       },
     },
   },

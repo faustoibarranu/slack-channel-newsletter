@@ -1,6 +1,6 @@
-# TuringLab Webapp Template
+# AI Lab Webapp Template
 
-Full-stack web app template for **TuringHosting** with React 18, Ant Design, Express, DynamoDB, and a diplomat/hexagonal client architecture.
+Full-stack web app template for **AI Hosting** with React 18, Ant Design, Express, DynamoDB, and a diplomat/hexagonal client architecture.
 
 ## Stack
 
@@ -9,7 +9,7 @@ Full-stack web app template for **TuringHosting** with React 18, Ant Design, Exp
 | Frontend | React 18, TypeScript, Ant Design 6, i18next, Vite 5 |
 | Backend | Express 4, Node 20 |
 | Database | DynamoDB (single-table, AWS SDK v3) |
-| Infra | Docker (multi-stage), ECS Fargate via TuringHosting |
+| Infra | Docker (multi-stage), ECS Fargate via AI Hosting |
 
 ## Quick Start
 
@@ -48,7 +48,7 @@ DYNAMODB_ENDPOINT=http://localhost:8000 npm run dev
 
 ### Deploy
 
-Build the Docker image and deploy via TuringHosting deploy script:
+Build the Docker image and deploy via AI Hosting deploy script:
 
 ```bash
 bash <plugin-path>/scripts/deploy.sh <project-name> $(pwd)
@@ -82,7 +82,7 @@ bash <plugin-path>/scripts/deploy.sh <project-name> $(pwd)
 ├── index.html                Vite HTML entry
 ├── vite.config.ts            Vite 5 + React plugin + BASE_PATH proxy
 ├── tsconfig.json             Strict TS with path aliases
-├── Dockerfile                3-stage multi-stage build for TuringHosting
+├── Dockerfile                3-stage multi-stage build for AI Hosting
 ├── docker-compose.yml        DynamoDB Local for dev
 └── package.json
 ```
@@ -109,7 +109,7 @@ The client uses a **diplomat/hexagonal** pattern:
 | `DYNAMODB_ENDPOINT` | DynamoDB endpoint (local dev) | _(unset = AWS default)_ |
 | `VITE_BASE_PATH` | Vite base path (must match `BASE_PATH`) | `/template-app` |
 
-## TuringHosting Guardrails
+## AI Hosting Guardrails
 
 - Health checks at `GET /` and `GET /health` (outside BASE_PATH)
 - All app routes under `BASE_PATH`

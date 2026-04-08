@@ -1,12 +1,12 @@
 const en = {
   layout: {
-    title: 'TuringLab App',
+    title: 'AI Lab App',
   },
 
   welcome: {
-    heroTitle: 'TuringLab Webapp Template',
+    heroTitle: 'AI Lab Webapp Template',
     heroDescription:
-      'Build your own web app on TuringHosting — no coding experience required. Just open this project in your AI agent and start describing what you want.',
+      'Build your own web app on AI Hosting — no coding experience required. Just open this project in your AI agent and start describing what you want.',
     whatsIncluded: "What's Included",
     gettingStarted: 'Getting Started',
 
@@ -39,7 +39,7 @@ const en = {
       docker: {
         title: 'Docker + Deploy',
         description:
-          'Multi-stage Dockerfile ready for TuringHosting. Deploy with a single command.',
+          'Multi-stage Dockerfile ready for AI Hosting. Deploy with a single command.',
       },
     },
 
@@ -65,9 +65,9 @@ const en = {
           'Don\'t like something? Want a new feature? Just tell the agent: <i>"Change the colors"</i>, <i>"Add a chart"</i>, <i>"Add a delete button"</i>. Keep going until you\'re happy.',
       },
       deploy: {
-        title: 'Deploy to TuringHosting',
+        title: 'Deploy to AI Hosting',
         description:
-          'When you\'re happy with the result, tell the agent: <i>"Deploy my app"</i>. It will build the Docker image and deploy to TuringHosting so your team can use it.',
+          'When you\'re happy with the result, tell the agent: <i>"Deploy my app"</i>. It will build the Docker image and deploy to AI Hosting so your team can use it.',
       },
     },
   },

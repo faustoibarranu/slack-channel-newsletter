@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Full-stack web app template for TuringHosting (Nubank). Express + DynamoDB backend, React + Ant Design frontend with diplomat/hexagonal architecture. AI agents clone this and build on top of it.
+Full-stack web app template for AI Hosting (Nubank). Express + DynamoDB backend, React + Ant Design frontend with diplomat/hexagonal architecture. AI agents clone this and build on top of it.
 
 For detailed architecture diagrams and explanations, see @docs/ARCHITECTURE.md
 
@@ -97,7 +97,7 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - **ErrorBoundary test recovery**: use module-level mutable variable, not React prop (React caches element props in the tree).
 - **ThemeContext persists to localStorage** (`app-theme` key). Tests should call `localStorage.clear()` in `beforeEach`.
 
-## TuringHosting constraints (non-negotiable)
+## AI Hosting constraints (non-negotiable)
 
 1. Health at `GET /` and `GET /health` (outside BASE_PATH)
 2. All routes under `process.env.BASE_PATH`

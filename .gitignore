@@ -29,7 +29,7 @@ build
 .npmrc
 
 # Project-specific
-.turinglab/state.json
+.ai-lab/state.json
 *.db
 *.db-shm
 *.db-wal

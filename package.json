@@ -1,7 +1,7 @@
 {
-  "name": "template-turinglab-webapp",
+  "name": "template-ai-lab-webapp",
   "version": "1.0.0",
-  "description": "TuringHosting web app template with React, Ant Design, i18next, and diplomat architecture.",
+  "description": "AI Hosting web app template with React, Ant Design, i18next, and diplomat architecture.",
   "private": true,
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",

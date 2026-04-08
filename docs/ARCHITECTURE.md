@@ -1,8 +1,8 @@
-# TuringLab Webapp Template -- Technical Architecture
+# AI Lab Webapp Template -- Technical Architecture
 
 ## Overview
 
-This is a full-stack web app template for **TuringHosting**, Nubank's internal application platform. A single Docker container runs an Express server that serves both the REST API and the React SPA. Data lives in DynamoDB. The platform handles infrastructure (ECS Fargate, ALB, ECR, CloudWatch).
+This is a full-stack web app template for **AI Hosting**, Nubank's internal application platform. A single Docker container runs an Express server that serves both the REST API and the React SPA. Data lives in DynamoDB. The platform handles infrastructure (ECS Fargate, ALB, ECR, CloudWatch).
 
 ```
                     Internet
@@ -82,7 +82,7 @@ When Fargate sends SIGTERM (during deploys or scale-down), the server:
 
 ### Single-table design
 
-TuringHosting provisions **one table** per project. All entities share it, differentiated by key prefixes:
+AI Hosting provisions **one table** per project. All entities share it, differentiated by key prefixes:
 
 ```
 Table: <project-name>-table
@@ -293,7 +293,7 @@ await request(app).get('/template-app/api/items').expect(200);
 ## Project structure summary
 
 ```
-template-turinglab-webapp/
+template-ai-lab-webapp/
 ├── server/                      # Backend (CJS, plain JavaScript)
 │   ├── app.js                   # Express factory: createApp(db)
 │   ├── db.js                    # DynamoDB client + CRUD

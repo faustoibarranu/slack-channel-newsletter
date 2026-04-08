@@ -18,7 +18,7 @@ function renderWelcome() {
 describe('WelcomePage', () => {
   it('renders hero title', () => {
     renderWelcome();
-    expect(screen.getByText('TuringLab Webapp Template')).toBeInTheDocument();
+    expect(screen.getByText('AI Lab Webapp Template')).toBeInTheDocument();
   });
 
   it('renders all 6 feature cards', () => {
@@ -35,6 +35,6 @@ describe('WelcomePage', () => {
     renderWelcome();
     expect(screen.getByText('Getting Started')).toBeInTheDocument();
     expect(screen.getByText('Open this project in your AI agent')).toBeInTheDocument();
-    expect(screen.getByText('Deploy to TuringHosting')).toBeInTheDocument();
+    expect(screen.getByText('Deploy to AI Hosting')).toBeInTheDocument();
   });
 });
