@@ -30,6 +30,7 @@ build
 
 # Project-specific
 .ai-lab/state.json
+.dev-server-port
 *.db
 *.db-shm
 *.db-wal

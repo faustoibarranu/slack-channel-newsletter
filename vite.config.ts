@@ -1,8 +1,17 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import fs from 'fs';
 
 const basePath = process.env.VITE_BASE_PATH || '/template-app';
+
+function getServerPort(): number {
+  try {
+    return parseInt(fs.readFileSync(path.resolve(__dirname, '.dev-server-port'), 'utf-8').trim(), 10);
+  } catch {
+    return parseInt(process.env.PORT || '3001', 10);
+  }
+}
 
 export default defineConfig({
   plugins: [react()],
@@ -16,7 +25,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       [`${basePath}/api`]: {
-        target: 'http://localhost:3001',
+        target: `http://localhost:${getServerPort()}`,
       },
     },
   },
