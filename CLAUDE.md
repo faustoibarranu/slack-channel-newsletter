@@ -92,8 +92,12 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 
 ## Nubank tooling (nucli)
 
-- **`nu codeartifact login npm`** refreshes the npm registry token (~12h expiry). Run before `npm install` if you get 401/403.
-- **`nu docker login`** refreshes Docker registry auth (~12h expiry). Run before `docker build`/`docker push` for deploy.
+- **`nu docker install`** installs Docker + Colima (one-time). Removes Docker Desktop if present.
+- **`nu docker start`** starts Docker daemon via Colima. Use `--memory=8` for more RAM.
+- **`nu docker stop`** stops Docker daemon.
+- **`nu docker login`** refreshes Docker registry auth (~12h expiry). Run before `docker build`/`docker push`.
+- **`nu docker test`** verifies Docker is working.
+- **`nu codeartifact login npm`** refreshes npm registry token (~12h expiry). Run before `npm install` if you get 401/403.
 - **`nu --version`** to check if nucli is installed. If missing, ask squad/IT.
 - **`nu doctor`** for general diagnostics.
 
@@ -101,7 +105,7 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 
 - **Express route order matters**: health checks -> API -> static -> SPA fallback -> bare redirect. Wrong order = API returns HTML.
 - **`npm install` fails with 401/403**: run `nu codeartifact login npm` to refresh the token, then retry.
-- **`docker compose` may not be installed**: fall back to `docker run -d --name dynamodb-local ...`.
+- **Docker not installed or not running**: run `nu docker install` (one-time) then `nu docker start`. Nubank uses Colima, not Docker Desktop.
 - **`--region local` is required** for DynamoDB Local CLI commands.
 - **ESLint is v8** (`.eslintrc.cjs` format). ESLint v9 uses `eslint.config.js` and is incompatible.
 - **Server tests can't use `vi.mock` for CJS modules**: use `createApp(mockDb)` DI pattern instead.

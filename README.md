@@ -17,32 +17,40 @@ Full-stack web app template for **AI Hosting** (Nubank) with React 18, Ant Desig
 
 - **Node.js >= 20.20** (older 20.x like 20.11 breaks Vite 8 compatibility)
 - **nucli** (`nu` CLI) — Nubank's internal CLI for auth and tooling
-- **Docker** — for DynamoDB Local in dev
+- **Docker** — for DynamoDB Local in dev (installed via nucli, see below)
 
-### Nubank npm authentication
+### First-time setup (Docker + npm auth)
 
-Before `npm install`, authenticate with the internal npm registry:
+Nubank uses **Colima** instead of Docker Desktop. nucli manages everything:
 
 ```bash
+# Install Docker + Colima (one-time, removes Docker Desktop if present)
+nu docker install
+
+# Start the Docker daemon
+nu docker start
+
+# Verify Docker is working
+nu docker test
+
+# Authenticate npm with Nubank's private registry
 nu codeartifact login npm
 ```
 
-Tokens expire every ~12 hours. Re-run whenever `npm install` fails with 401/403.
+> `nu docker start` accepts `--memory=8` to allocate more RAM if needed.
+> npm/Docker tokens expire every ~12h. Re-run `nu codeartifact login npm` and `nu docker login` as needed.
 
 ### Local Development
 
 ```bash
-# 1. Authenticate npm (if not done recently)
+# 1. Authenticate npm (if token expired)
 nu codeartifact login npm
 
 # 2. Install dependencies
 npm install
 
-# 3. Start DynamoDB Local (pick one)
-docker compose up -d                     # if Docker Compose v2 is available
-# OR
-docker run -d --name dynamodb-local -p 8000:8000 \
-  amazon/dynamodb-local -jar DynamoDBLocal.jar -sharedDb -inMemory
+# 3. Start DynamoDB Local
+docker compose up -d
 
 # 4. Create the local dev table
 aws dynamodb create-table \
@@ -76,8 +84,14 @@ npx tsc --noEmit       # Type-check
 Build the Docker image and deploy via AI Hosting deploy script:
 
 ```bash
+# Ensure Docker daemon is running
+nu docker start
+
 # Authenticate Docker with Nubank's registry (tokens expire ~12h)
 nu docker login
+
+# Authenticate npm (needed for Docker build with private packages)
+nu codeartifact login npm
 
 # Deploy (handled by the AI Hosting plugin)
 bash <plugin-path>/scripts/deploy.sh <project-name> $(pwd)
@@ -168,6 +182,9 @@ The client uses a **diplomat/hexagonal** pattern:
 |---------|-------|-----|
 | `npm install` fails with 401/403 | npm token expired | `nu codeartifact login npm` then retry |
 | `nu: command not found` | nucli not installed | Ask your squad or IT team about installing nucli |
+| `docker: command not found` | Docker not installed | `nu docker install` then `nu docker start` |
+| `docker compose` not found | Docker Compose not available | `nu docker install` reinstalls Docker + Compose via Colima |
+| `docker` daemon not running | Colima stopped | `nu docker start` (add `--memory=8` if OOM) |
 | `docker push` fails with auth error | Docker registry token expired | `nu docker login` then retry |
-| `docker compose` not found | Docker Compose v2 not installed | Use `docker run -d --name dynamodb-local ...` instead |
 | Build fails on Node 20.11 | Node too old for Vite 8 | Upgrade to Node >= 20.20 (`nvm install 20` / `nvm use`) |
+| Docker out-of-memory errors | Colima needs more RAM | `nu docker stop && nu docker start --memory=8` |
