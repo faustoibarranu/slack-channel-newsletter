@@ -96,6 +96,7 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - **Server tests can't use `vi.mock` for CJS modules**: use `createApp(mockDb)` DI pattern instead.
 - **ErrorBoundary test recovery**: use module-level mutable variable, not React prop (React caches element props in the tree).
 - **ThemeContext persists to localStorage** (`app-theme` key). Tests should call `localStorage.clear()` in `beforeEach`.
+- **Node >=20.20 is required**. Older 20.x (e.g. 20.11) breaks Vite and other deps. `.npmrc` has `engine-strict=true` so `npm install` will fail on wrong versions.
 
 ## AI Hosting constraints (non-negotiable)
 
