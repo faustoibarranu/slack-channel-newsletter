@@ -14,9 +14,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.{js,ts}'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/build/**'],
     environmentMatchGlobs: [
       ['server/**', 'node'],
     ],
     css: false,
+    coverage: {
+      reporter: ['text', 'html', 'lcov'],
+    },
   },
 });
