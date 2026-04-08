@@ -50,7 +50,8 @@ nu codeartifact login npm
 npm install
 
 # 3. Start DynamoDB Local
-docker compose up -d
+docker run -d --name dynamodb-local -p 8000:8000 \
+  amazon/dynamodb-local -jar DynamoDBLocal.jar -sharedDb -inMemory
 
 # 4. Create the local dev table
 aws dynamodb create-table \
@@ -183,7 +184,7 @@ The client uses a **diplomat/hexagonal** pattern:
 | `npm install` fails with 401/403 | npm token expired | `nu codeartifact login npm` then retry |
 | `nu: command not found` | nucli not installed | Ask your squad or IT team about installing nucli |
 | `docker: command not found` | Docker not installed | `nu docker install` then `nu docker start` |
-| `docker compose` not found | Docker Compose not available | `nu docker install` reinstalls Docker + Compose via Colima |
+| `docker compose` not found | Compose not bundled with Colima | Use `docker run` directly (see Local Development above) |
 | `docker` daemon not running | Colima stopped | `nu docker start` (add `--memory=8` if OOM) |
 | `docker push` fails with auth error | Docker registry token expired | `nu docker login` then retry |
 | Build fails on Node 20.11 | Node too old for Vite 8 | Upgrade to Node >= 20.20 (`nvm install 20` / `nvm use`) |

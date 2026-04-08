@@ -106,6 +106,7 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - **Express route order matters**: health checks -> API -> static -> SPA fallback -> bare redirect. Wrong order = API returns HTML.
 - **`npm install` fails with 401/403**: run `nu codeartifact login npm` to refresh the token, then retry.
 - **Docker not installed or not running**: run `nu docker install` (one-time) then `nu docker start`. Nubank uses Colima, not Docker Desktop.
+- **`docker compose` is NOT available** with Colima. Always use `docker run` for DynamoDB Local.
 - **`--region local` is required** for DynamoDB Local CLI commands.
 - **ESLint is v8** (`.eslintrc.cjs` format). ESLint v9 uses `eslint.config.js` and is incompatible.
 - **Server tests can't use `vi.mock` for CJS modules**: use `createApp(mockDb)` DI pattern instead.
