@@ -14,9 +14,12 @@ npm run lint               # ESLint
 npx tsc --noEmit           # Type-check
 ```
 
-Local dev requires DynamoDB Local:
+Local dev requires nucli auth + DynamoDB Local:
 
 ```bash
+nu codeartifact login npm           # Refresh npm token (expires ~12h)
+npm install                          # Will fail with 401/403 if token expired
+
 docker run -d --name dynamodb-local -p 8000:8000 \
   amazon/dynamodb-local -jar DynamoDBLocal.jar -sharedDb -inMemory
 aws dynamodb create-table \
@@ -87,9 +90,17 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - Mock config with `vi.mock('@/config', () => ({ ... }))`.
 - Tests co-locate in `__tests__/` next to source.
 
+## Nubank tooling (nucli)
+
+- **`nu codeartifact login npm`** refreshes the npm registry token (~12h expiry). Run before `npm install` if you get 401/403.
+- **`nu docker login`** refreshes Docker registry auth (~12h expiry). Run before `docker build`/`docker push` for deploy.
+- **`nu --version`** to check if nucli is installed. If missing, ask squad/IT.
+- **`nu doctor`** for general diagnostics.
+
 ## Gotchas
 
 - **Express route order matters**: health checks -> API -> static -> SPA fallback -> bare redirect. Wrong order = API returns HTML.
+- **`npm install` fails with 401/403**: run `nu codeartifact login npm` to refresh the token, then retry.
 - **`docker compose` may not be installed**: fall back to `docker run -d --name dynamodb-local ...`.
 - **`--region local` is required** for DynamoDB Local CLI commands.
 - **ESLint is v8** (`.eslintrc.cjs` format). ESLint v9 uses `eslint.config.js` and is incompatible.
