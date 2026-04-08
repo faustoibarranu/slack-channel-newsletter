@@ -14,9 +14,12 @@ npm run lint               # ESLint
 npx tsc --noEmit           # Type-check
 ```
 
-Local dev requires DynamoDB Local:
+Local dev requires nucli auth + DynamoDB Local:
 
 ```bash
+nu codeartifact login npm           # Refresh npm token (expires ~12h)
+npm install                          # Will fail with 401/403 if token expired
+
 docker run -d --name dynamodb-local -p 8000:8000 \
   amazon/dynamodb-local -jar DynamoDBLocal.jar -sharedDb -inMemory
 aws dynamodb create-table \
@@ -87,10 +90,23 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - Mock config with `vi.mock('@/config', () => ({ ... }))`.
 - Tests co-locate in `__tests__/` next to source.
 
+## Nubank tooling (nucli)
+
+- **`nu docker install`** installs Docker + Colima (one-time). Removes Docker Desktop if present.
+- **`nu docker start`** starts Docker daemon via Colima. Use `--memory=8` for more RAM.
+- **`nu docker stop`** stops Docker daemon.
+- **`nu docker login`** refreshes Docker registry auth (~12h expiry). Run before `docker build`/`docker push`.
+- **`nu docker test`** verifies Docker is working.
+- **`nu codeartifact login npm`** refreshes npm registry token (~12h expiry). Run before `npm install` if you get 401/403.
+- **`nu --version`** to check if nucli is installed. If missing, ask squad/IT.
+- **`nu doctor`** for general diagnostics.
+
 ## Gotchas
 
 - **Express route order matters**: health checks -> API -> static -> SPA fallback -> bare redirect. Wrong order = API returns HTML.
-- **`docker compose` may not be installed**: fall back to `docker run -d --name dynamodb-local ...`.
+- **`npm install` fails with 401/403**: run `nu codeartifact login npm` to refresh the token, then retry.
+- **Docker not installed or not running**: run `nu docker install` (one-time) then `nu docker start`. Nubank uses Colima, not Docker Desktop.
+- **`docker compose` is NOT available** with Colima. Always use `docker run` for DynamoDB Local.
 - **`--region local` is required** for DynamoDB Local CLI commands.
 - **ESLint is v8** (`.eslintrc.cjs` format). ESLint v9 uses `eslint.config.js` and is incompatible.
 - **Server tests can't use `vi.mock` for CJS modules**: use `createApp(mockDb)` DI pattern instead.

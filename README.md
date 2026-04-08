@@ -1,12 +1,12 @@
 # AI Lab Webapp Template
 
-Full-stack web app template for **AI Hosting** with React 18, Ant Design, Express, DynamoDB, and a diplomat/hexagonal client architecture.
+Full-stack web app template for **AI Hosting** (Nubank) with React 18, Ant Design, Express, DynamoDB, and a diplomat/hexagonal client architecture.
 
 ## Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, TypeScript, Ant Design 6, i18next, Vite 5 |
+| Frontend | React 18, TypeScript, Ant Design 6, i18next, Vite 8 |
 | Backend | Express 4, Node 20 |
 | Database | DynamoDB (single-table, AWS SDK v3) |
 | Infra | Docker (multi-stage), ECS Fargate via AI Hosting |
@@ -15,22 +15,45 @@ Full-stack web app template for **AI Hosting** with React 18, Ant Design, Expres
 
 ### Prerequisites
 
-- Node.js >= 20
-- Docker (for DynamoDB Local)
+- **Node.js >= 20.20** (older 20.x like 20.11 breaks Vite 8 compatibility)
+- **nucli** (`nu` CLI) — Nubank's internal CLI for auth and tooling
+- **Docker** — for DynamoDB Local in dev (installed via nucli, see below)
+
+### First-time setup (Docker + npm auth)
+
+Nubank uses **Colima** instead of Docker Desktop. nucli manages everything:
+
+```bash
+# Install Docker + Colima (one-time, removes Docker Desktop if present)
+nu docker install
+
+# Start the Docker daemon
+nu docker start
+
+# Verify Docker is working
+nu docker test
+
+# Authenticate npm with Nubank's private registry
+nu codeartifact login npm
+```
+
+> `nu docker start` accepts `--memory=8` to allocate more RAM if needed.
+> npm/Docker tokens expire every ~12h. Re-run `nu codeartifact login npm` and `nu docker login` as needed.
 
 ### Local Development
 
 ```bash
-# 1. Install dependencies
+# 1. Authenticate npm (if token expired)
+nu codeartifact login npm
+
+# 2. Install dependencies
 npm install
 
-# 2. Start DynamoDB Local (pick one)
-docker compose up -d                     # if Docker Compose v2 is available
-# OR
+# 3. Start DynamoDB Local
 docker run -d --name dynamodb-local -p 8000:8000 \
   amazon/dynamodb-local -jar DynamoDBLocal.jar -sharedDb -inMemory
 
-# 3. Create the local dev table
+# 4. Create the local dev table
 aws dynamodb create-table \
   --endpoint-url http://localhost:8000 \
   --table-name local-dev-table \
@@ -39,51 +62,86 @@ aws dynamodb create-table \
   --billing-mode PAY_PER_REQUEST \
   --region local
 
-# 4. Start dev servers
+# 5. Start dev servers
 DYNAMODB_ENDPOINT=http://localhost:8000 npm run dev
 ```
 
 - Vite dev server: http://localhost:5173/template-app/
 - Express API: http://localhost:3001/template-app/api/items
 
+### Available Scripts
+
+```bash
+npm run dev            # Express (3001) + Vite (5173) concurrently
+npm run build          # Production build → dist/
+npm test               # Vitest (42 tests, 8 suites)
+npm run lint           # ESLint (zero warnings policy)
+npm run lint:fix       # ESLint with auto-fix
+npx tsc --noEmit       # Type-check
+```
+
 ### Deploy
 
 Build the Docker image and deploy via AI Hosting deploy script:
 
 ```bash
+# Ensure Docker daemon is running
+nu docker start
+
+# Authenticate Docker with Nubank's registry (tokens expire ~12h)
+nu docker login
+
+# Authenticate npm (needed for Docker build with private packages)
+nu codeartifact login npm
+
+# Deploy (handled by the AI Hosting plugin)
 bash <plugin-path>/scripts/deploy.sh <project-name> $(pwd)
 ```
+
+The deploy script provisions infrastructure (ECR, DynamoDB table, ECS service), builds the Docker image with `--platform linux/amd64`, pushes to ECR, and deploys to ECS Fargate.
+
+Result: app is live at `https://vibe.nubankdev.com/<project-name>/`
 
 ## Project Structure
 
 ```
 ├── server/
-│   ├── index.js              Express server (health, API, static, SPA)
-│   └── db.js                 DynamoDB SDK v3 client (single-table PK/SK)
+│   ├── app.js                Express factory: createApp(db)
+│   ├── db.js                 DynamoDB SDK v3 client (single-table PK/SK)
+│   └── index.js              Entry: wires db → app → listen + graceful shutdown
 ├── src/
 │   ├── main.tsx              Entry: BrowserRouter + basename
 │   ├── App.tsx               Root: providers chain (Theme > System > Ant > Layout)
 │   ├── config.ts             BASE_PATH + api() helper
 │   ├── system.tsx            SystemContext (dependency injection for ServerClient)
-│   ├── protocols/            Interfaces (ServerClient, Item)
+│   ├── routes.tsx            React Router (lazy loading)
+│   ├── protocols/            Interfaces (ServerClient)
 │   ├── infra/                Implementations (httpServerClient via fetch)
 │   ├── diplomat/
 │   │   ├── serverClient.ts   Domain-named helpers over ServerClient
 │   │   └── presentation/     UI shell
-│   │       ├── components/   Layout, WelcomePage, ErrorBoundary, NuLogo
+│   │       ├── layout/       App shell with <Outlet />
+│   │       ├── pages/        One folder per route (e.g. pages/Welcome/)
+│   │       ├── components/   Reusable UI (ErrorBoundary, NuLogo)
 │   │       ├── context/      ThemeContext (dark mode)
 │   │       ├── hooks/        useApi
 │   │       ├── i18n/         i18next setup + locales (en, es, pt-BR)
-│   │       ├── theme/        nuds.ts (Nubank Ant Design tokens)
+│   │       ├── theme/        nuds.ts (Nu Design System tokens)
 │   │       └── styles/       Global CSS + fonts
-│   ├── adapters/             Wire-to-model converters (stub)
-│   ├── models/               Domain models (stub)
-│   └── wire/                 API response types (stub)
-├── index.html                Vite HTML entry
-├── vite.config.ts            Vite 5 + React plugin + BASE_PATH proxy
-├── tsconfig.json             Strict TS with path aliases
+│   ├── controllers/          Action orchestrators
+│   ├── factories/            Composition root (makeSystem)
+│   ├── adapters/             Wire-to-model converters
+│   ├── models/               Domain models (camelCase)
+│   └── wire/                 API response types (snake_case)
 ├── Dockerfile                3-stage multi-stage build for AI Hosting
 ├── docker-compose.yml        DynamoDB Local for dev
+├── vite.config.ts            Vite 8 + React plugin + BASE_PATH proxy
+├── vitest.config.ts          Test config (jsdom for client, node for server)
+├── tsconfig.json             Strict TS with @/* path alias
+├── .eslintrc.cjs             ESLint 8 + TypeScript rules
+├── .nvmrc                    Node version hint (nvm use)
+├── .npmrc                    engine-strict=true
+├── CLAUDE.md                 Agent context file
 └── package.json
 ```
 
@@ -117,3 +175,17 @@ The client uses a **diplomat/hexagonal** pattern:
 - Single-table design with PK/SK string keys
 - Docker image built for `linux/amd64`
 - `PORT=80` in production
+- Graceful shutdown on SIGTERM/SIGINT
+
+## Troubleshooting
+
+| Problem | Cause | Fix |
+|---------|-------|-----|
+| `npm install` fails with 401/403 | npm token expired | `nu codeartifact login npm` then retry |
+| `nu: command not found` | nucli not installed | Ask your squad or IT team about installing nucli |
+| `docker: command not found` | Docker not installed | `nu docker install` then `nu docker start` |
+| `docker compose` not found | Compose not bundled with Colima | Use `docker run` directly (see Local Development above) |
+| `docker` daemon not running | Colima stopped | `nu docker start` (add `--memory=8` if OOM) |
+| `docker push` fails with auth error | Docker registry token expired | `nu docker login` then retry |
+| Build fails on Node 20.11 | Node too old for Vite 8 | Upgrade to Node >= 20.20 (`nvm install 20` / `nvm use`) |
+| Docker out-of-memory errors | Colima needs more RAM | `nu docker stop && nu docker start --memory=8` |
