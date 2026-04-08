@@ -26,7 +26,6 @@ build
 
 # Environment and secrets
 .env
-.npmrc
 
 # Project-specific
 .ai-lab/state.json
