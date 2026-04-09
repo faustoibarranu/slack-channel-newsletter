@@ -19,7 +19,7 @@ Full-stack web app template for **AI Hosting** (Nubank) with React 18, Ant Desig
 - **nucli** (`nu` CLI) — Nubank's internal CLI for auth and tooling
 - **Docker** — for DynamoDB Local in dev (installed via nucli, see below)
 
-### First-time setup (Docker + npm auth)
+### First-time setup (Docker)
 
 Nubank uses **Colima** instead of Docker Desktop. nucli manages everything:
 
@@ -32,21 +32,14 @@ nu docker start
 
 # Verify Docker is working
 nu docker test
-
-# Authenticate npm with Nubank's private registry
-nu codeartifact login npm
 ```
 
 > `nu docker start` accepts `--memory=8` to allocate more RAM if needed.
-> npm/Docker tokens expire every ~12h. Re-run `nu codeartifact login npm` and `nu docker login` as needed.
 
 ### Local Development
 
 ```bash
-# 1. Authenticate npm (if token expired)
-nu codeartifact login npm
-
-# 2. Install dependencies
+# 1. Install dependencies (uses public npm registry — no auth needed)
 npm install
 
 # 3. Start DynamoDB Local
@@ -90,9 +83,6 @@ nu docker start
 
 # Authenticate Docker with Nubank's registry (tokens expire ~12h)
 nu docker login
-
-# Authenticate npm (needed for Docker build with private packages)
-nu codeartifact login npm
 
 # Deploy (handled by the AI Hosting plugin)
 bash <plugin-path>/scripts/deploy.sh <project-name> $(pwd)
@@ -181,7 +171,7 @@ The client uses a **diplomat/hexagonal** pattern:
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| `npm install` fails with 401/403 | npm token expired | `nu codeartifact login npm` then retry |
+| `npm install` fails | Network issue or wrong Node version | Check connectivity and Node >= 20.20. The `.npmrc` pins the public registry. |
 | `nu: command not found` | nucli not installed | Ask your squad or IT team about installing nucli |
 | `docker: command not found` | Docker not installed | `nu docker install` then `nu docker start` |
 | `docker compose` not found | Compose not bundled with Colima | Use `docker run` directly (see Local Development above) |
