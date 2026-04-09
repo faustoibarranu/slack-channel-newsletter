@@ -1,0 +1,12 @@
+[
+    {
+        "path": "package-lock.json",
+        "policy": "EmailPolicy",
+        "justification": "False positive: email i@izs.me is a standard npm deprecation message from the glob package, not a Nubank email"
+    },
+    {
+        "path": ".dlp-ignore.json",
+        "policy": "EmailPolicy",
+        "justification": "DLP exemption file references the original finding"
+    }
+]

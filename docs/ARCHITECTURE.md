@@ -231,14 +231,13 @@ The final image is ~180MB (Alpine + production deps + compiled frontend). No dev
 
 ### Deploy script
 
-Before deploying, ensure your Nubank tokens are fresh:
-- `nu codeartifact login npm` -- refreshes npm registry token (needed for Docker build)
+Before deploying, ensure Docker registry auth is fresh:
 - `nu docker login` -- refreshes Docker registry auth (needed for push)
 
 `deploy.sh` handles the full pipeline:
 
 1. **Provision** -- POST to Platform API creates CloudFormation stack (ECR repo, DynamoDB table, ECS service at scale 0)
-2. **Build** -- `docker build --platform linux/amd64` with `.npmrc` secret for private npm registry
+2. **Build** -- `docker build --platform linux/amd64` (all npm deps are public, no private registry needed)
 3. **Push** -- ECR login + `docker push`
 4. **Deploy** -- POST to Platform API updates stack (scale 1 + force new ECS deployment)
 5. **Wait** -- Polls until the stack stabilizes

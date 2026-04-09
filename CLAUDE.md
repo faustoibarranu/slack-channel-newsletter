@@ -14,11 +14,10 @@ npm run lint               # ESLint
 npx tsc --noEmit           # Type-check
 ```
 
-Local dev requires nucli auth + DynamoDB Local:
+Local dev requires DynamoDB Local. All npm dependencies are public packages — nucli auth is NOT required for npm install.
 
 ```bash
-nu codeartifact login npm           # Refresh npm token (expires ~12h)
-npm install                          # Will fail with 401/403 if token expired
+npm install                          # All deps are public; works without nucli auth
 
 docker run -d --name dynamodb-local -p 8000:8000 \
   amazon/dynamodb-local -jar DynamoDBLocal.jar -sharedDb -inMemory
@@ -97,14 +96,14 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - **`nu docker stop`** stops Docker daemon.
 - **`nu docker login`** refreshes Docker registry auth (~12h expiry). Run before `docker build`/`docker push`.
 - **`nu docker test`** verifies Docker is working.
-- **`nu codeartifact login npm`** refreshes npm registry token (~12h expiry). Run before `npm install` if you get 401/403.
+- **`nu codeartifact login npm`** refreshes npm registry token (~12h expiry). Not needed — all template deps are public and `.npmrc` pins the public registry.
 - **`nu --version`** to check if nucli is installed. If missing, ask squad/IT.
 - **`nu doctor`** for general diagnostics.
 
 ## Gotchas
 
 - **Express route order matters**: health checks -> API -> static -> SPA fallback -> bare redirect. Wrong order = API returns HTML.
-- **`npm install` fails with 401/403**: run `nu codeartifact login npm` to refresh the token, then retry.
+- **`npm install` fails**: check network connectivity and Node version (>= 20.20). The project `.npmrc` pins the public registry, so auth issues should not occur.
 - **Docker not installed or not running**: run `nu docker install` (one-time) then `nu docker start`. Nubank uses Colima, not Docker Desktop.
 - **`docker compose` is NOT available** with Colima. Always use `docker run` for DynamoDB Local.
 - **`--region local` is required** for DynamoDB Local CLI commands.
