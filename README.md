@@ -6,7 +6,7 @@ Full-stack web app template for **AI Hosting** (Nubank) with React 18, Ant Desig
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, TypeScript, Ant Design 6, i18next, Vite 8 |
+| Frontend | React 18, TypeScript, Ant Design 6, i18next, Vite 6 |
 | Backend | Express 4, Node 20 |
 | Database | DynamoDB (single-table, AWS SDK v3) |
 | Infra | Docker (multi-stage), ECS Fargate via AI Hosting |
@@ -15,7 +15,7 @@ Full-stack web app template for **AI Hosting** (Nubank) with React 18, Ant Desig
 
 ### Prerequisites
 
-- **Node.js >= 20.20** (older 20.x like 20.11 breaks Vite 8 compatibility)
+- **Node.js >= 20** (any 20.x LTS works, e.g. 20.11)
 - **nucli** (`nu` CLI) — Nubank's internal CLI for auth and tooling
 - **Docker** — for DynamoDB Local in dev (installed via nucli, see below)
 
@@ -125,12 +125,12 @@ Result: app is live at `https://vibe.nubankdev.com/<project-name>/`
 │   └── wire/                 API response types (snake_case)
 ├── Dockerfile                3-stage multi-stage build for AI Hosting
 ├── docker-compose.yml        DynamoDB Local for dev
-├── vite.config.ts            Vite 8 + React plugin + BASE_PATH proxy
+├── vite.config.ts            Vite + React plugin + BASE_PATH proxy
 ├── vitest.config.ts          Test config (jsdom for client, node for server)
 ├── tsconfig.json             Strict TS with @/* path alias
 ├── .eslintrc.cjs             ESLint 8 + TypeScript rules
 ├── .nvmrc                    Node version hint (nvm use)
-├── .npmrc                    engine-strict=true
+├── .npmrc                    Public npm registry pin
 ├── CLAUDE.md                 Agent context file
 └── package.json
 ```
@@ -171,11 +171,11 @@ The client uses a **diplomat/hexagonal** pattern:
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| `npm install` fails | Network issue or wrong Node version | Check connectivity and Node >= 20.20. The `.npmrc` pins the public registry. |
+| `npm install` fails | Network issue or wrong Node version | Check connectivity and Node >= 20. The `.npmrc` pins the public registry. |
 | `nu: command not found` | nucli not installed | Ask your squad or IT team about installing nucli |
 | `docker: command not found` | Docker not installed | `nu docker install` then `nu docker start` |
 | `docker compose` not found | Compose not bundled with Colima | Use `docker run` directly (see Local Development above) |
 | `docker` daemon not running | Colima stopped | `nu docker start` (add `--memory=8` if OOM) |
 | `docker push` fails with auth error | Docker registry token expired | `nu docker login` then retry |
-| Build fails on Node 20.11 | Node too old for Vite 8 | Upgrade to Node >= 20.20 (`nvm install 20` / `nvm use`) |
+| Build or install fails on Node < 20 | Node too old | Upgrade to Node 20 LTS (`nvm install 20` / `nvm use`) |
 | Docker out-of-memory errors | Colima needs more RAM | `nu docker stop && nu docker start --memory=8` |
