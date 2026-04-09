@@ -130,7 +130,7 @@ Result: app is live at `https://vibe.nubankdev.com/<project-name>/`
 ├── tsconfig.json             Strict TS with @/* path alias
 ├── .eslintrc.cjs             ESLint 8 + TypeScript rules
 ├── .nvmrc                    Node version hint (nvm use)
-├── .npmrc                    engine-strict=true
+├── .npmrc                    Public npm registry pin
 ├── CLAUDE.md                 Agent context file
 └── package.json
 ```
