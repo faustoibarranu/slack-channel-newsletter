@@ -4,13 +4,15 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci --omit=dev
+COPY .npmrc ./
+RUN npm ci --omit=dev
 
 # Stage 2: Full install + build frontend
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
+COPY .npmrc ./
+RUN npm ci
 COPY . .
 RUN npx vite build
 
