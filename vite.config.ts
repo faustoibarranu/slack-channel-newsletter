@@ -34,8 +34,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('@ant-design/icons')) return 'antd-icons';
-          if (id.includes('node_modules/antd/')) return 'antd';
+          if (id.includes('@ant-design/icons') || id.includes('node_modules/antd/')) return 'antd';
           if (id.includes('react-dom') || id.includes('react-router-dom') || id.includes('node_modules/react/')) return 'vendor';
           if (id.includes('i18next') || id.includes('react-i18next')) return 'i18n';
         },
