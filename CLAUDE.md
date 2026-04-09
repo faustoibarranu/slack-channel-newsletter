@@ -96,14 +96,13 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - **`nu docker stop`** stops Docker daemon.
 - **`nu docker login`** refreshes Docker registry auth (~12h expiry). Run before `docker build`/`docker push`.
 - **`nu docker test`** verifies Docker is working.
-- **`nu codeartifact login npm`** refreshes npm registry token (~12h expiry). Not needed — all template deps are public and `.npmrc` pins the public registry.
 - **`nu --version`** to check if nucli is installed. If missing, ask squad/IT.
 - **`nu doctor`** for general diagnostics.
 
 ## Gotchas
 
 - **Express route order matters**: health checks -> API -> static -> SPA fallback -> bare redirect. Wrong order = API returns HTML.
-- **`npm install` fails**: check network connectivity and Node version (>= 20.20). The project `.npmrc` pins the public registry, so auth issues should not occur.
+- **`npm install` fails**: check network connectivity and Node version (>= 20). The project `.npmrc` pins the public registry, so auth issues should not occur.
 - **Docker not installed or not running**: run `nu docker install` (one-time) then `nu docker start`. Nubank uses Colima, not Docker Desktop.
 - **`docker compose` is NOT available** with Colima. Always use `docker run` for DynamoDB Local.
 - **`--region local` is required** for DynamoDB Local CLI commands.
@@ -111,7 +110,7 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - **Server tests can't use `vi.mock` for CJS modules**: use `createApp(mockDb)` DI pattern instead.
 - **ErrorBoundary test recovery**: use module-level mutable variable, not React prop (React caches element props in the tree).
 - **ThemeContext persists to localStorage** (`app-theme` key). Tests should call `localStorage.clear()` in `beforeEach`.
-- **Node >=20.20 is required**. Older 20.x (e.g. 20.11) breaks Vite and other deps. `.npmrc` has `engine-strict=true` so `npm install` will fail on wrong versions.
+- **Node >=20 is required**. `.npmrc` has `engine-strict=true` so `npm install` will fail if the version is below 20.
 
 ## AI Hosting constraints (non-negotiable)
 
