@@ -9,7 +9,7 @@ const db = {
   deleteItem: vi.fn(),
 };
 
-const { createApp } = await import('../app');
+const { createApp, BASE_PATH } = await import('../app');
 const app = createApp(db);
 
 beforeEach(() => {
@@ -26,12 +26,12 @@ describe('Health checks', () => {
   });
 });
 
-describe('GET /template-app/api/items', () => {
+describe(`GET ${BASE_PATH}/api/items`, () => {
   it('returns items array', async () => {
     const items = [{ id: '1', name: 'Test' }];
     db.getAllItems.mockResolvedValue(items);
 
-    const res = await request(app).get('/template-app/api/items').expect(200);
+    const res = await request(app).get(`${BASE_PATH}/api/items`).expect(200);
     expect(res.body).toEqual(items);
     expect(db.getAllItems).toHaveBeenCalledOnce();
   });
@@ -39,18 +39,18 @@ describe('GET /template-app/api/items', () => {
   it('returns 500 on db error', async () => {
     db.getAllItems.mockRejectedValue(new Error('db fail'));
 
-    const res = await request(app).get('/template-app/api/items').expect(500);
+    const res = await request(app).get(`${BASE_PATH}/api/items`).expect(500);
     expect(res.body).toEqual({ error: 'Failed to fetch items' });
   });
 });
 
-describe('POST /template-app/api/items', () => {
+describe(`POST ${BASE_PATH}/api/items`, () => {
   it('creates item and returns 201', async () => {
     const created = { id: 'abc', name: 'New', createdAt: '2026-01-01' };
     db.createItem.mockResolvedValue(created);
 
     const res = await request(app)
-      .post('/template-app/api/items')
+      .post(`${BASE_PATH}/api/items`)
       .send({ name: 'New' })
       .expect(201);
 
@@ -62,7 +62,7 @@ describe('POST /template-app/api/items', () => {
     db.createItem.mockRejectedValue(new Error('db fail'));
 
     const res = await request(app)
-      .post('/template-app/api/items')
+      .post(`${BASE_PATH}/api/items`)
       .send({ name: 'Fail' })
       .expect(500);
 
@@ -70,12 +70,12 @@ describe('POST /template-app/api/items', () => {
   });
 });
 
-describe('GET /template-app/api/items/:id', () => {
+describe(`GET ${BASE_PATH}/api/items/:id`, () => {
   it('returns item when found', async () => {
     const item = { id: '123', name: 'Found' };
     db.getItem.mockResolvedValue(item);
 
-    const res = await request(app).get('/template-app/api/items/123').expect(200);
+    const res = await request(app).get(`${BASE_PATH}/api/items/123`).expect(200);
     expect(res.body).toEqual(item);
     expect(db.getItem).toHaveBeenCalledWith('123');
   });
@@ -83,28 +83,28 @@ describe('GET /template-app/api/items/:id', () => {
   it('returns 404 when not found', async () => {
     db.getItem.mockResolvedValue(null);
 
-    const res = await request(app).get('/template-app/api/items/missing').expect(404);
+    const res = await request(app).get(`${BASE_PATH}/api/items/missing`).expect(404);
     expect(res.body).toEqual({ error: 'Not found' });
   });
 
   it('returns 500 on db error', async () => {
     db.getItem.mockRejectedValue(new Error('db fail'));
 
-    await request(app).get('/template-app/api/items/err').expect(500);
+    await request(app).get(`${BASE_PATH}/api/items/err`).expect(500);
   });
 });
 
-describe('DELETE /template-app/api/items/:id', () => {
+describe(`DELETE ${BASE_PATH}/api/items/:id`, () => {
   it('returns 204 on success', async () => {
     db.deleteItem.mockResolvedValue(undefined);
 
-    await request(app).delete('/template-app/api/items/123').expect(204);
+    await request(app).delete(`${BASE_PATH}/api/items/123`).expect(204);
     expect(db.deleteItem).toHaveBeenCalledWith('123');
   });
 
   it('returns 500 on db error', async () => {
     db.deleteItem.mockRejectedValue(new Error('db fail'));
 
-    await request(app).delete('/template-app/api/items/err').expect(500);
+    await request(app).delete(`${BASE_PATH}/api/items/err`).expect(500);
   });
 });
