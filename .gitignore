@@ -28,7 +28,6 @@ build
 .env
 
 # Project-specific
-.ai-lab/state.json
 .dev-server-port
 *.db
 *.db-shm
