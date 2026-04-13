@@ -194,6 +194,7 @@ Fix errors silently when possible. Only involve the user if you cannot fix it yo
 | 4 | Deploy timeout (300s) | Run `status.sh` to check current state. Tell user "Your app is still starting up. I'll check on it in a moment." Re-check after 60s. |
 | 5 | ECR push failed | The script handles ECR login automatically. Retry the deploy once. If it fails again, follow Diagnose on Failure. |
 | 6 | Name taken — another app is already live at that URL | Follow Name Conflict flow below. |
+| 7 | Application health check timeout (300s) | The infrastructure deployed, but the container is crashing or not responding on port 80. Follow Diagnose on Failure. |
 
 ### Error table
 
@@ -205,6 +206,7 @@ Fix errors silently when possible. Only involve the user if you cannot fix it yo
 | Stack creation failed | Check project name (max 28 chars, lowercase, hyphens) | "The app name is too long — how about [shorter suggestion]?" |
 | API error (HTTP 5xx) | Retry once after 30s | If retry fails, follow Diagnose on Failure. |
 | Deploy timeout (300s) | Run `status.sh` after 60s | "Your app is still starting up. I'll check on it in a moment." |
+| App health check timeout (300s) | Run `status.sh` to check state | "The infrastructure is ready, but your app isn't responding. I'm looking into it..." |
 | ECR push failed | Retry deploy — the script handles ECR login automatically | — |
 
 ### Name Conflict

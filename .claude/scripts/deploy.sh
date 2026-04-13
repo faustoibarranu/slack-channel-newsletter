@@ -56,7 +56,7 @@ fi
 
 if [ -z "$EXISTING_TOKEN" ] && [ "${SKIP_NAME_CHECK:-0}" != "1" ]; then
   echo ""
-  echo "==> [0/5] Checking name availability..."
+  echo "==> [0/6] Checking name availability..."
   HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$PUBLIC_APP_URL" || echo "000")
   if [ "$HTTP_CODE" != "404" ] && [ "$HTTP_CODE" != "000" ]; then
     echo "[NAME_TAKEN] Project '${PROJECT}' already has a live app (HTTP ${HTTP_CODE}) at ${PUBLIC_APP_URL}"
@@ -85,7 +85,7 @@ PROVISION_BODY=$(jq -n \
   '{action: $action, enableRedis: $enableRedis, userEmail: $userEmail, projectDescription: $projectDescription, token: $token}')
 
 echo ""
-echo "==> [1/5] Provisioning infrastructure for '${PROJECT}'..."
+echo "==> [1/6] Provisioning infrastructure for '${PROJECT}'..."
 PROVISION=$(curl -sf -X POST "${PLATFORM_API}/projects/${PROJECT}" \
   -H "Content-Type: application/json" \
   -d "${PROVISION_BODY}")
@@ -112,7 +112,7 @@ echo "    ECR:    ${ECR_URI}"
 # --- Step 2: Build image (background) + wait for stack (parallel) -------------
 
 echo ""
-echo "==> [2/5] Building image and waiting for infrastructure (parallel)..."
+echo "==> [2/6] Building image and waiting for infrastructure (parallel)..."
 
 docker build --platform linux/amd64 -t "${ECR_URI}:latest" "${PROJECT_PATH}" &
 BUILD_PID=$!
@@ -146,7 +146,7 @@ echo "    Image built."
 # --- Step 3: Push image -------------------------------------------------------
 
 echo ""
-echo "==> [3/5] Pushing Docker image..."
+echo "==> [3/6] Pushing Docker image..."
 eval "$LOGIN_CMD" 2>/dev/null
 docker push "${ECR_URI}:latest"
 echo "    Image pushed."
@@ -154,7 +154,7 @@ echo "    Image pushed."
 # --- Step 4: Deploy (scale to 1) ----------------------------------------------
 
 echo ""
-echo "==> [4/5] Deploying service..."
+echo "==> [4/6] Deploying service..."
 
 DEPLOY_TOKEN=""
 if [ -f "$TOKEN_FILE" ]; then
@@ -182,10 +182,10 @@ API_HOST=$(echo "$PLATFORM_API" | sed 's|/api$||' | sed 's|https://||')
 PUBLIC_URL="https://${API_HOST}/${PROJECT}/"
 echo "    Deploy triggered. URL: ${PUBLIC_URL}"
 
-# --- Step 5: Wait for service to be live --------------------------------------
+# --- Step 5: Wait for infrastructure update -----------------------------------
 
 echo ""
-echo "==> [5/5] Waiting for service to be live..."
+echo "==> [5/6] Waiting for infrastructure update..."
 
 DEPLOY_TIMEOUT=300
 DEPLOY_ELAPSED=0
@@ -210,8 +210,37 @@ while true; do
   if [ "$DEPLOY_ELAPSED" -ge "$DEPLOY_TIMEOUT" ]; then
     echo "Warning: Timed out after ${DEPLOY_TIMEOUT}s. Service may still be starting."
     echo "  Check status: curl -s ${PLATFORM_API}/projects/${PROJECT} | jq ."
-    exit 0
+    exit 4
   fi
+done
+
+# --- Step 6: Wait for application to be live ----------------------------------
+
+echo ""
+echo "==> [6/6] Waiting for application to be live..."
+
+APP_TIMEOUT=300
+APP_ELAPSED=0
+APP_INTERVAL=10
+
+while true; do
+  HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$PUBLIC_URL" || echo "000")
+  
+  if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "301" ] || [ "$HTTP_CODE" = "302" ] || [ "$HTTP_CODE" = "304" ]; then
+    echo "    Application is live! (HTTP ${HTTP_CODE})"
+    break
+  fi
+
+  if [ "$APP_ELAPSED" -ge "$APP_TIMEOUT" ]; then
+    echo "Warning: Timed out waiting for application to be live after ${APP_TIMEOUT}s."
+    echo "  The container might still be starting up, or it might be crashing."
+    echo "  Check status: ./scripts/status.sh ${PROJECT}"
+    exit 7
+  fi
+
+  echo "    App not ready yet (HTTP ${HTTP_CODE}). Waiting... (${APP_ELAPSED}s elapsed)"
+  sleep "$APP_INTERVAL"
+  APP_ELAPSED=$((APP_ELAPSED + APP_INTERVAL))
 done
 
 # --- Record first deploy date and calculate expiration ---

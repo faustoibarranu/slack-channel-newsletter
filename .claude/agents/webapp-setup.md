@@ -3,8 +3,9 @@ name: webapp-setup
 description: >
   Subagent that sets up the full AI Lab webapp environment.
   Runs scripts/tools/check-all.sh to install prerequisites and record tool state
-  in .ai-lab/setup.json, then clones template, customizes project, and installs
-  dependencies. Use after planning completes.
+  in .ai-lab/setup.json, then validates the open template, installs dependencies,
+  customizes the project, and initializes local git.
+  The user must already have the template open — no cloning is performed.
 model: sonnet
 tools:
   - Read

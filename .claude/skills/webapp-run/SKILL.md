@@ -104,8 +104,6 @@ After the dev server starts, automatically open the app:
 open http://localhost:5173/<project-name>/
 ```
 
-Tell the user: "I opened your app in the browser."
-
 ## Update State
 
 After the dev server is running and the browser is open, update `.ai-lab/state.json`:
@@ -118,17 +116,14 @@ After the dev server is running and the browser is open, update `.ai-lab/state.j
 }
 ```
 
-## Tell the User
+## Return to Main Agent
 
-Once the server is running and the browser is open:
+Once the server is running and the browser is open, return this summary to the main agent (it will relay it to the user):
 
-Use the project name already loaded from state in Step 0 (`webapp.projectName`).
+> Local server started. URL: http://localhost:5173/<project-name>/
+> Hot reload is active — code changes reflect instantly in the browser.
 
-Explain briefly:
-
-- This is a local preview — only you can see it.
-- The database is running on your machine with test data. Feel free to experiment.
-- Changes to code show up automatically (hot reload).
+Include the **actual URL** with the real project name so the main agent can share it.
 
 ## Error Handling
 

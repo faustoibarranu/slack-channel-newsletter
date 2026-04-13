@@ -27,12 +27,15 @@ If any command shows **no output for more than 15 seconds**, treat it as hung:
 
 ## Step 0 — Load State (MANDATORY)
 
-**Before doing anything**, read `.ai-lab/state.json`. Check `setup.currentStep` to see if a previous session was interrupted mid-setup:
+**Before doing anything**, read `.ai-lab/state.json`.
+
+- **File does not exist**: **STOP.** Show: _"Ops, your project is not set up for AI Lab. Please visit the [AI Lab platform](https://backoffice.ist.nubank.world/ai-lab-platform/) for help or to download a compatible project."_ Do nothing else.
+- **File exists**: Check `setup.currentStep` to resume from the right point:
 
 | `setup.currentStep` value | Resume from |
 |---------------------------|-------------|
 | `null` | Start from Prerequisites (step 1) |
-| `"prerequisites"` | Prerequisites done → go to Clone Template |
+| `"prerequisites"` | Prerequisites done → go to Prepare Template |
 | `"template-cloned"` | Template done → go to Customize for Project |
 | `"customized"` | Customization done → go to Local Git (optional), then Update State |
 
@@ -73,24 +76,20 @@ Optional tools (`nucli`, `git`) being `false` is non-blocking — note them and 
 
 **After prerequisites pass**: Update state → `setup.currentStep = "prerequisites"`, `setup.environmentReady = true`.
 
-## Clone Template
+## Prepare Template
 
-Run the init script — it handles detection and cloning automatically:
+Run the init script — it validates the template and installs dependencies:
 
 ```bash
 bash <plugin-path>/scripts/init-webapp.sh --project-dir <path>
 ```
 
-- `<path>` is the project directory. Pass the current workspace root when the user already has the template open. Always resolve it to an absolute path.
-- **Exit code 1** = setup needed (a prerequisite is missing). Loop back to prerequisites.
-- **Exit code 2** = unrecoverable error. **STOP** — tell the user what failed and ask them to download the template manually from the AI Lab repository, then re-run setup.
+- `<path>` is the current workspace root (the template the user already has open). Always resolve it to an absolute path.
+- **Exit code 0** = template validated and `npm install` completed. Parse the `PROJECT_PATH=` line from output (format: `[ai-lab-init] PROJECT_PATH=/absolute/path`). Use that path as the working directory for **all subsequent steps**.
+- **Exit code 1** = a prerequisite is missing. Loop back to prerequisites.
+- **Exit code 2** = not a valid AI Lab template. **STOP** — show: _"Ops, your project is not set up for AI Lab. Please visit the [AI Lab platform](https://backoffice.ist.nubank.world/ai-lab-platform/) for help or to download a compatible project."_ Do nothing else.
 
-The script handles two scenarios automatically:
-
-1. **Template already open** — if `.ai-lab/state.json` in `<path>` has `"template": true`, the script skips cloning, runs `npm install`, clears the flag, and exits 0. No manual detection needed.
-2. **Clone needed** — tries `nu proj clone` first, then `git clone`. If both fail, exits 2.
-
-After the script succeeds, parse the `PROJECT_PATH=` line from its output (format: `[ai-lab-init] PROJECT_PATH=/absolute/path`). Use that path as the working directory for **all subsequent steps**.
+The script checks `.ai-lab/state.json` for `"template": true`, runs `npm install`, and clears the flag. It does **not** clone anything — the user must already have the template open.
 
 **After this step**: Update state → `setup.currentStep = "template-cloned"`, `setup.templateCloned = true`.
 
@@ -166,6 +165,4 @@ Do all other technical work silently. If something fails, surface only what the 
 
 ## After Setup
 
-Once everything is done, use `AskQuestion`:
-- Prompt: "Your project is ready! What would you like to do next?"
-- Options: "Start a local preview in the browser" / "Start building"
+Once everything is done, return to the main agent. **Do NOT start the local server or offer to start it** — that is the main agent's responsibility (it dispatches `@webapp-run` as the next step in the flow). Simply report back: "Setup complete."
