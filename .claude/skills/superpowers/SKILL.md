@@ -58,7 +58,11 @@ Skills are invoked with the Skill tool. They run in your context and allow back-
 | 1 - Process | `planner` | Env setup done and planning not started (`setup.currentStep == "template-cloned"` and `planning.completed == false`) |
 | 2 - Product | `product-iteration` | User describes a feature, asks for changes, or says what they want the app to do |
 | 2 - Architecture | `typescript-pro` | Any TypeScript/TSX editing |
-| 2 - Architecture | `ant-design` | React UI with Ant Design |
+| 2 - Architecture | `ant-design`              | React UI with Ant Design — when `planning.uiApproach == "ant-design"` (or uiApproach is null/absent) |
+| 2 - Architecture | `high-end-visual-design`  | Agency-tier visual design — when `planning.uiApproach == "creative"` |
+| 2 - Architecture | `design-taste-frontend`   | UI bias correction + metric rules — when `planning.uiApproach == "creative"` |
+| 2 - Architecture | `stitch-design-taste`     | Semantic design system context — when `planning.uiApproach == "creative"` |
+| 2 - Architecture | `full-output-enforcement` | Complete code output, no truncation — when `planning.uiApproach == "creative"` |
 | 2 - Architecture | `webapp-frontend` | Webapp hexagonal frontend (React Router, DI) |
 | 2 - Architecture | `webapp-dynamodb` | DynamoDB schema/queries |
 | 2 - Architecture | `webapp-testing` | Vitest/Testing Library |

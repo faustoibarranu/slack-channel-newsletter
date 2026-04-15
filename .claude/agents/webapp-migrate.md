@@ -18,6 +18,10 @@ skills:
   - webapp-frontend
   - webapp-dynamodb
   - ant-design
+  - high-end-visual-design
+  - design-taste-frontend
+  - stitch-design-taste
+  - full-output-enforcement
   - typescript-pro
   - nucli
 ---

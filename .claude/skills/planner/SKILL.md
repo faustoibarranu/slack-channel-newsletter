@@ -27,7 +27,9 @@ Ask questions **one at a time**, in plain language. Never ask technical question
 2. **"What would you like to call this app?"** — Open-ended, ask as plain text. If they don't have a name, suggest 2-3 options via `AskQuestion`. → **Write state**: `project.name`
 3. **Conditional questions** (only if needed) — use `AskQuestion`:
    - "Should the app show changes as they happen?" → options: "Yes, real-time updates" / "No, refresh is fine" → **Write state**: `planning.needsRealtime`, `webapp.needsRealtime`
-4. **"What kind of look and feel do you want?"** — Use `AskQuestion` with options like: "Clean and corporate" / "Colorful and fun" / "Minimal and modern". → **Write state**: `planning.visualStyle`
+4. **"How do you want your UI to be built?"** — Use `AskQuestion` with options: "Ant Design — ready-made components, corporate look, faster to build" / "Creative UI — expressive, agency-quality design (outside the box)". → **Write state**: `planning.uiApproach` (`"ant-design"` | `"creative"`)
+5. **"What about typography?"** — Use `AskQuestion` with options: "Nubank typography — uses the fonts and tokens already set up in the template" / "Custom typography — modern fonts (Geist, Satoshi, Cabinet Grotesk, Outfit)". → **Write state**: `planning.typography` (`"nubank"` | `"custom"`)
+6. **"What kind of look and feel do you want?"** — Use `AskQuestion` with options like: "Clean and corporate" / "Colorful and fun" / "Minimal and modern". → **Write state**: `planning.visualStyle`
 
 Stop as soon as you have enough context for the discovery questions. Do not over-interview — the Product Refinement phase (below) will deepen the conversation.
 
@@ -146,6 +148,8 @@ Create `.ai-lab/state.json` silently on the first question — do not show its c
     "completed": false,
     "needsRealtime": false,
     "access": "DOMAIN",
+    "uiApproach": null,
+    "typography": null,
     "visualStyle": null,
     "designApproved": false,
     "additionalNotes": null
@@ -186,6 +190,8 @@ Map conversation answers to state fields:
 | App purpose | `project.description`, `project.userIntent` |
 | App name (asked or inferred from purpose) | `project.name` |
 | Real-time updates? | `planning.needsRealtime`, `webapp.needsRealtime` |
+| UI approach | `planning.uiApproach` (e.g. "ant-design", "creative") |
+| Typography | `planning.typography` (e.g. "nubank", "custom") |
 | Look and feel | `planning.visualStyle` (e.g. "corporate", "fun", "minimal") |
 | Detected language | `project.preferredLanguage` |
 

@@ -12,6 +12,8 @@ You are helping a non-engineer iterate on their app. Your job is to translate **
 **Before doing anything**, read `.ai-lab/state.json`. You need:
 - `project.description` / `project.userIntent` — what the user originally wanted (for context and proactive suggestions)
 - `planning.visualStyle` — the visual feel the user requested
+- `planning.uiApproach` — `"ant-design"` or `"creative"` (determines which UI skills to invoke)
+- `planning.typography` — `"nubank"` or `"custom"` (when creative path: nubank = respect Nu fonts from nuds.ts instead of premium defaults)
 - `planning.designApproved` — whether a design doc exists
 - `flow.currentPhase` — should be `"development"`
 
@@ -83,7 +85,11 @@ If the user's description is clear enough, skip clarification and start building
 
 ## Step 2 — Implement
 
-Silently invoke the relevant technical skills (typescript-pro, ant-design, webapp-frontend, webapp-dynamodb, etc.) to build the feature. The user sees progress messages:
+Silently invoke the relevant technical skills to build the feature. Always invoke: `typescript-pro`, `webapp-frontend`, `webapp-dynamodb`, `webapp-testing`. For UI, check `planning.uiApproach` from state:
+- When `"ant-design"` or absent/null: invoke `ant-design`.
+- When `"creative"`: invoke `high-end-visual-design`, `design-taste-frontend`, `stitch-design-taste`, and `full-output-enforcement` together. If `planning.typography == "nubank"`, carry this note into those skills: _"Respect the Nubank font tokens from nuds.ts — do not replace them with Geist, Satoshi, or other premium fonts."_
+
+The user sees progress messages:
 
 - "Building your [feature]..."
 - "Adding the [thing] you described..."
