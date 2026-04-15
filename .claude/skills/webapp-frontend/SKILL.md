@@ -7,7 +7,7 @@ description: Frontend architecture and patterns for AI Lab web apps. Diplomat/he
 
 Reference skill for writing frontend code in AI Lab apps. Invoke this skill when creating or modifying React components, pages, routing, API calls, or anything under `src/`.
 
-**Always invoke ant-design alongside this skill** for UI component patterns and theming. **Always invoke typescript-pro** for typing patterns.
+For UI component patterns and theming, invoke **ant-design** when `planning.uiApproach` is `"ant-design"` or absent; when it is `"creative"`, invoke **high-end-visual-design**, **design-taste-frontend**, **stitch-design-taste**, and **full-output-enforcement**. **Always invoke typescript-pro** for typing patterns.
 
 ## When to use
 
@@ -24,7 +24,7 @@ Reference skill for writing frontend code in AI Lab apps. Invoke this skill when
 2. **TypeScript strict** — No `any`. Typed props interfaces. Typed API response shapes.
 3. **Diplomat/hexagonal layers** — Respect the layer boundaries (see Architecture below).
 4. **i18n everything** — All user-facing strings go through `t()` or `<Trans>`. Update all 3 locales.
-5. **Ant Design 6** — Use antd components, not raw HTML elements. Theme via `ConfigProvider` tokens, not CSS.
+5. **UI components** — When `planning.uiApproach` is `"ant-design"` (or absent): use antd components, not raw HTML elements, and theme via `ConfigProvider` tokens. When `planning.uiApproach` is `"creative"`: follow the **high-end-visual-design** and **design-taste-frontend** skills — antd is available but optional; use it only when a component genuinely saves time.
 6. **`@/*` imports** — Use `@/` for all cross-layer imports. Never bare aliases or long relative paths.
 
 ## Architecture — Diplomat / Hexagonal Layers
@@ -218,7 +218,7 @@ i18n.t('error.title')
 
 1. Create in `src/diplomat/presentation/components/` (or `Common/` if truly generic)
 2. Type all props with an interface
-3. Use antd components internally — see **ant-design**
+3. Use the UI approach from `planning.uiApproach` — antd components when `"ant-design"`, creative approach when `"creative"`
 
 ### New hook
 

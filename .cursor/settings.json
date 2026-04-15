@@ -1,7 +1,0 @@
-{
-  "plugins": {
-    "nubank-ai-agents-plugins/ai-lab": {
-      "enabled": true
-    }
-  }
-}

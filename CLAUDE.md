@@ -70,7 +70,7 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 - Wire types use snake_case, models use camelCase, adapters convert between them
 - All user-facing strings use `t()` from i18next. Update all 3 locales (en, es, pt-BR)
 - API URLs use `config.api('/path')`, never hardcoded strings
-- Ant Design 6 -- theme via `ConfigProvider` tokens in `nuds.ts`, not raw CSS
+- **UI library**: Ant Design 6 is the corporate default — theme via `ConfigProvider` tokens in `nuds.ts`, not raw CSS. If the user explicitly opts out, use any UI library they prefer (e.g. shadcn/ui, MUI, Tailwind CSS); remove the antd dependency and adapt theme/styling accordingly.
 - DynamoDB single-table -- all entities share one table with PK/SK prefixes
 
 ## Adding features

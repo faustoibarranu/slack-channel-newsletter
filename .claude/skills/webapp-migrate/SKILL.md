@@ -458,11 +458,11 @@ Read `.ai-lab/migration-plan.md` for the ordered step list. For each step:
    - **Protocol:** Method signatures in `src/protocols/ServerClient.ts`
    - **Infra:** HTTP calls in `src/infra/httpServerClient.ts`
    - **Diplomat:** Service methods in `src/diplomat/serverClient.ts`
-   - **Pages:** React + Ant Design components in `src/diplomat/presentation/pages/`
+   - **Pages:** React components in `src/diplomat/presentation/pages/`
    - **Routes:** Register in `src/routes.tsx` (React.lazy + Suspense)
    - **i18n:** Translations in all 3 locale files (en, es, pt-BR)
 
-3. **Follow architecture skills** — Use `webapp-frontend` for layer rules, `webapp-dynamodb` for DB patterns, `ant-design` for UI, `typescript-pro` for strict typing.
+3. **Follow architecture skills** — Use `webapp-frontend` for layer rules, `webapp-dynamodb` for DB patterns, `typescript-pro` for strict typing. For UI, check `planning.uiApproach` from state: invoke `ant-design` when it is `"ant-design"` or absent/null; when it is `"creative"`, invoke `high-end-visual-design`, `design-taste-frontend`, `stitch-design-taste`, and `full-output-enforcement` together (and if `planning.typography == "nubank"`, respect Nubank font tokens from nuds.ts).
 
 4. **Update state** after each completed step:
    ```json

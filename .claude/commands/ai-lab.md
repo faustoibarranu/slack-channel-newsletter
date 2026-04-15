@@ -45,7 +45,11 @@ When the project is set up and user is iterating on features, invoke these **ski
 
 - **product-iteration** — user describes a feature, asks for changes, or says what they want the app to do (always invoke this first during development)
 - **typescript-pro** — any TypeScript/TSX editing
-- **ant-design** — React UI with Ant Design components
+- **ant-design** — React UI with Ant Design components (only when `planning.uiApproach == "ant-design"` or absent)
+- **high-end-visual-design** — Agency-tier visual design (only when `planning.uiApproach == "creative"`)
+- **design-taste-frontend** — UI bias correction + metric rules (only when `planning.uiApproach == "creative"`)
+- **stitch-design-taste** — Semantic design system context (only when `planning.uiApproach == "creative"`)
+- **full-output-enforcement** — Complete code output, no truncation (only when `planning.uiApproach == "creative"`)
 - **webapp-frontend** — Webapp hexagonal frontend patterns
 - **webapp-dynamodb** — DynamoDB schema/queries
 - **webapp-testing** — writing/running tests
