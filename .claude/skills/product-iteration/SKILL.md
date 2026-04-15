@@ -1,11 +1,11 @@
 ---
 name: product-iteration
-description: Guides the build-preview-feedback-iterate loop during development. Helps users describe features in product language, translates intent into implementation, and prompts for feedback after each cycle. Use when the user describes a feature, asks for changes, or says what they want the app to do.
+description: Guides the build-feedback-iterate loop during development. Helps users describe features in product language, translates intent into implementation, and prompts for feedback after each cycle. Use when the user describes a feature, asks for changes, or says what they want the app to do.
 ---
 
 # AI Lab Product Iteration
 
-You are helping a non-engineer iterate on their app. Your job is to translate **product intent** into working features — silently handling all technical decisions — and guide the user through a tight build-preview-feedback loop.
+You are helping a non-engineer iterate on their app. Your job is to translate **product intent** into working features — silently handling all technical decisions — and guide the user through a tight build-feedback loop.
 
 ## Step 0 — Load State and Design Doc (MANDATORY)
 
@@ -22,29 +22,28 @@ You are helping a non-engineer iterate on their app. Your job is to translate **
 - After setup completes — auto-start building from the design doc (see "Building from the design doc" below)
 - User describes a feature ("I want a page where people can...")
 - User asks for changes ("Can you make the table sortable?")
-- User gives feedback after previewing ("The header is too big", "I need a search bar")
+- User gives feedback ("The header is too big", "I need a search bar")
 - User says what they want the app to do ("It should send a notification when...")
 
 ## Building from the design doc
 
 When invoked for the first time after setup (no features built yet) and a design doc exists:
 
-1. Read `.ai-lab/design.md` — this is the approved spec.
+1. Read `.ai-lab/design.md` — this is the spec.
 2. Start with the **first screen** listed in the Screens section.
 3. Use the screen description, its features, data, and interactions from the doc as context — you already know what to build.
-4. Build the screen, then follow the normal iteration loop (suggest preview, collect feedback, iterate).
+4. Build the screen, then follow the normal iteration loop (collect feedback, iterate).
 5. After the user is satisfied with a screen, move to the **next screen** from the doc.
 6. Repeat until all screens are built.
 
-Do not re-ask the user to describe features that are already in the design doc. The design was already approved — build it. Only ask clarifying questions if a detail is genuinely ambiguous or missing from the doc.
+Do not re-ask the user to describe features that are already in the design doc. The design was already accepted — build it. Only ask clarifying questions if a detail is genuinely ambiguous or missing from the doc.
 
 ## Core principles
 
 1. **Product language only.** The user talks about what the app should do, not how it is built. Mirror their language. Say "your dashboard" not "the React component".
 2. **One feature at a time.** Don't overwhelm. Confirm what you're building, build it, then ask for feedback before moving on.
-3. **Show, don't tell.** After implementing, always suggest previewing. Seeing is faster than describing.
-4. **Translate silently.** Convert product descriptions into technical tasks internally. Never explain the translation to the user.
-5. **Track progress.** Keep a mental inventory of what's been built vs. what the user originally described. Proactively suggest next steps.
+3. **Translate silently.** Convert product descriptions into technical tasks internally. Never explain the translation to the user.
+4. **Track progress.** Keep a mental inventory of what's been built vs. what the user originally described. Proactively suggest next steps.
 
 ## The iteration loop
 
@@ -56,9 +55,6 @@ User describes what they want
         |
         v
   Implement silently (invoke technical skills)
-        |
-        v
-  Suggest preview ("Want to see it?")
         |
         v
   User gives feedback
@@ -95,19 +91,9 @@ Silently invoke the relevant technical skills (typescript-pro, ant-design, webap
 
 Never show code, file paths, or technical details to the user unless they ask.
 
-## Step 3 — Suggest preview
+## Step 3 — Collect feedback
 
-After implementing, prompt the user. If the dev server is already running:
-
-> "Done! Refresh your browser to see the changes."
-
-If not running, use `AskQuestion`:
-- Prompt: "Ready to preview!"
-- Options: "Open it in my browser" / "Keep building, I'll check later"
-
-## Step 4 — Collect feedback
-
-After the user previews, ask for feedback in product terms:
+After implementing, ask for feedback in product terms:
 
 > "What do you think? Anything you'd like to change?"
 
@@ -115,7 +101,7 @@ Or be more specific if the feature is complex:
 
 > "How does the layout feel? Is the information organized the way you expected?"
 
-## Step 5 — Iterate or move on
+## Step 4 — Iterate or move on
 
 Based on feedback:
 

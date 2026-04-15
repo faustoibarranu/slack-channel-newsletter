@@ -28,7 +28,6 @@ Follow the **webapp-migrate** skill for all logic, phases, state updates, and er
 
 Only involve the user for:
 - Confirming the legacy project path
-- Approving the migration plan and design doc
 - Product feedback during implementation
 - Decisions on features that need adaptation
 

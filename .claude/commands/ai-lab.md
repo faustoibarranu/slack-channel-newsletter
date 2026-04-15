@@ -23,7 +23,7 @@ Parse the user's input and route to the correct skill or agent. **Always use the
 4. **Else, if state exists** (and there is no in-progress migration), check progress and resume from where we left off:
    - `planning.completed == false` → Resume **planner** skill. The state already has partial answers — the planner MUST read them and continue from the next unanswered question.
    - `setup.completed == false` → Dispatch **@webapp-setup** agent. The setup agent reads `setup.currentStep` to know which step to resume from.
-   - `setup.completed == true` → Project is ready for development. If `planning.designApproved == true`, read `.ai-lab/design.md` and invoke **product-iteration** skill to start building the first screen from the design doc automatically. If no design doc, ask: "What would you like to do? I can help you build features, run a local preview, or deploy."
+   - `setup.completed == true` → Project is ready for development. If `planning.designApproved == true`, read `.ai-lab/design.md` and invoke **product-iteration** skill to start building the first screen from the design doc automatically. If no design doc, ask: "What would you like to do? I can help you build features or deploy."
 
 If the user provided a description (e.g., `/ai-lab I want a dashboard for tracking team metrics`), pass it as context to the planner — extract answers from the description instead of asking again.
 
@@ -54,7 +54,6 @@ When the project is set up and user is iterating on features, invoke these **ski
 ### Detecting run/deploy intent
 
 If the AI detects the user might want to test or deploy (e.g., "I think it's ready", "let's see how it looks", "can my team use this?"), proactively suggest:
-- "Want to see it in the browser? I can start a local preview." → dispatch run agent
 - "Ready to share with your team? I can deploy it." → dispatch deploy agent
 
 ## Agents vs Skills

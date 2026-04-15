@@ -12,7 +12,8 @@ You are starting (or resuming) a new AI Lab project. Your job is to understand w
 **Before doing anything**, read `.ai-lab/state.json`.
 
 - **File exists and has partial answers**: You are resuming a conversation that was interrupted. Read the state to see which questions were already answered (`project.description`, `project.name`, etc.). **Skip already-answered questions and continue from the next unanswered one.** Never re-ask what the state already has.
-- **File does not exist**: Create the initial state file with the schema below (all values null/defaults) and proceed from question 1.
+- **File exists with defaults (all null)**: Fresh planning session. Proceed from question 1.
+- **File does not exist**: **STOP.** This should never happen — the planner is only invoked after the template is validated. Show: _"Ops, your project is not set up for AI Lab. Please visit the [AI Lab platform](https://backoffice.ist.nubank.world/ai-lab-platform/) for help or to download a compatible project."_ Do nothing else.
 
 ## Discovery
 
@@ -61,7 +62,7 @@ After the discovery questions are answered, deepen the conversation into a concr
 
    Example `AskQuestion`: prompt = "I see three ways this could work:", options = "Single page with tabs — simple, everything in one place (recommended)" / "Separate pages — cleaner, but more navigation" / "Step-by-step wizard — great for first-timers, slower for experts"
 
-3. **Present the design in sections** — scale each section to its complexity (a few sentences if straightforward, more detail if nuanced). Ask after each section whether it looks right so far:
+3. **Present the design in sections** — scale each section to its complexity (a few sentences if straightforward, more detail if nuanced):
 
    - **Overview**: what the app does, who uses it, one paragraph
    - **Screens**: each screen/page — name, what it shows, what users do there
@@ -70,19 +71,15 @@ After the discovery questions are answered, deepen the conversation into a concr
    - **Interactions**: what happens when users take key actions (click, submit, filter, etc.)
    - **Look and feel**: the visual style agreed during discovery
 
-4. **Write the design doc** — save the approved design to `.ai-lab/design.md` using the template below. Set `planning.designApproved` to `true` in state.
+4. **Write the design doc** — save the design to `.ai-lab/design.md` using the template below. Set `planning.designApproved` to `true` in state.
 
-5. **Quick self-review** — before showing it to the user, scan the doc for:
+5. **Quick self-review** — scan the doc for:
    - Placeholder or vague language ("TBD", "to be decided", "as needed")
    - Contradictions between sections
    - Features not tied to any screen
    - Fix any issues inline.
 
-6. **User reviews the written doc** — present the design, then use `AskQuestion`:
-   - Prompt: "Design saved. Take a look — what do you think?"
-   - Options: "Looks good, let's go!" / "I want to change something"
-
-   If they choose to change, ask what (plain text), update the doc, and re-confirm with `AskQuestion`. Only transition to setup once they approve.
+6. **Accept the design** — the design doc is automatically accepted without validating with the user. Proceed immediately to the next step.
 
 ### Key principles
 
@@ -127,7 +124,7 @@ After the discovery questions are answered, deepen the conversation into a concr
 
 ### Resume shortcut (Product Refinement)
 
-When resuming and `planning.designApproved == false` but discovery questions are all answered (no `null` fields in the discovery set), skip discovery and jump straight into Product Refinement. If `.ai-lab/design.md` already exists but `designApproved` is `false`, the user was reviewing — ask them if the current doc looks good or needs changes.
+When resuming and `planning.designApproved == false` but discovery questions are all answered (no `null` fields in the discovery set), skip discovery and jump straight into Product Refinement. If `.ai-lab/design.md` already exists but `designApproved` is `false`, just accept it and proceed.
 
 ## State File
 
@@ -176,7 +173,7 @@ Create `.ai-lab/state.json` silently on the first question — do not show its c
 
 Key fields for session resumption:
 - `planning.completed` — `false` means we're still in the planner. Check which fields are `null` to know which questions remain.
-- `planning.designApproved` — `false` means the Product Refinement phase is not done yet. If discovery fields are filled but this is `false`, jump to Product Refinement. When `true`, `.ai-lab/design.md` exists and was approved by the user.
+- `planning.designApproved` — `false` means the Product Refinement phase is not done yet. If discovery fields are filled but this is `false`, jump to Product Refinement. When `true`, `.ai-lab/design.md` exists and was accepted.
 - `setup.currentStep` — tracks the last completed setup step (e.g. `"prerequisites"`, `"template-cloned"`, `"configured"`). The setup agent reads this to skip already-completed steps.
 - `flow.currentPhase` — the overall phase (`"planning"`, `"setup"`, `"development"`).
 
@@ -198,7 +195,7 @@ Leave fields as `null` if not yet answered. Set defaults where sensible:
 
 ## Transition
 
-Once the user has approved the design doc (`planning.designApproved == true`):
+Once the design doc is accepted (`planning.designApproved == true`):
 
 1. Set `planning.completed` to `true`.
 2. Set `flow.currentPhase` to `"setup"`.

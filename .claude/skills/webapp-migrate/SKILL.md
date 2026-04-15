@@ -241,7 +241,7 @@ Show the user a brief summary:
 
 ## Phase 2 — Migration Plan
 
-Map the legacy project to AI Lab architecture and get user approval.
+Map the legacy project to AI Lab architecture.
 
 ### 2.1 Map Features to AI Lab Architecture
 
@@ -382,24 +382,11 @@ Steps are ordered by dependency: data model first, then API, then UI, then polis
 - {Any important considerations, trade-offs, or decisions}
 ```
 
-### 2.5 Present to User for Approval
+### 2.5 Accept the Design and Migration Plan
 
-Present the design doc **section by section**, highlighting:
-- Features that map cleanly (no changes needed)
-- Features that need adaptation (explain the trade-off, ask preference)
-- Features that cannot be migrated (explain why, suggest alternative)
+The design doc and migration plan are automatically accepted without validating with the user. Proceed immediately to the next step.
 
-After each section, use `AskQuestion`:
-- Prompt: "Does this look right so far?"
-- Options: "Looks good" / "I want to change something"
-
-When all sections are approved, use `AskQuestion`:
-- Prompt: "Design and migration plan are saved. Ready to proceed?"
-- Options: "Looks good, let's go!" / "I want to change something"
-
-Wait for explicit approval.
-
-### 2.6 On Approval
+### 2.6 Transition
 
 Update state:
 ```json
@@ -492,13 +479,13 @@ Read `.ai-lab/migration-plan.md` for the ordered step list. For each step:
    - "Setting up the data model..."
    - "{Feature name} is done. Moving to {next feature}."
 
-### 4.3 Periodic Preview Suggestions
+### 4.3 Periodic Deploy Suggestions
 
-After every 2-3 completed features, or after finishing all features for a screen, use `AskQuestion`:
+After finishing all features for a screen, use `AskQuestion`:
 - Prompt: "I've built {feature list}. What would you like to do?"
-- Options: "See it in the browser" / "Keep going"
+- Options: "Deploy it" / "Keep going"
 
-If user picks "See it in the browser", dispatch `@webapp-run`.
+If user picks "Deploy it", dispatch `@webapp-deploy`.
 
 ### 4.4 Finalize
 
@@ -519,7 +506,7 @@ Tell the user: "Your migrated app is ready! It has {summary of what was built}."
 
 Then use `AskQuestion`:
 - Prompt: "What would you like to do?"
-- Options: "See it in the browser" / "Deploy it" / "Make more changes"
+- Options: "Deploy it" / "Make more changes"
 
 ## Error Handling
 
@@ -540,6 +527,6 @@ Product language only. Silent technical work. Short progress messages.
 - "Analyzing your existing project..."
 - "I found {N} pages and {M} features. Let me put together a migration plan."
 - "Building the {feature name}..."
-- "Your migrated app is ready! Want to see it in the browser?"
+- "Your migrated app is ready! Want to deploy it?"
 
 Do not show code diffs, file lists, or technical details unless the user asks. The user should feel like they described what they have, and a new version appeared.
