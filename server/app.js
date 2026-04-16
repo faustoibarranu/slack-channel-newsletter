@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const rateLimit = require('express-rate-limit');
 
 const BASE_PATH = process.env.BASE_PATH || '/template-app';
 
@@ -10,6 +11,14 @@ function createApp(db) {
 
   app.get('/health', (_req, res) => res.sendStatus(200));
   app.get('/', (_req, res) => res.sendStatus(200));
+
+  const limiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+  app.use(limiter);
 
   app.get(`${BASE_PATH}/api/items`, async (_req, res) => {
     try {
