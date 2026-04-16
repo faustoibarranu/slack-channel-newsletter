@@ -1,8 +1,8 @@
 import type { ItemResponse } from '@/wire';
 
 export interface ServerClient {
-  getItems(): Promise<ItemResponse[]>;
-  getItem(id: string): Promise<ItemResponse | null>;
-  createItem(data: Record<string, unknown>): Promise<ItemResponse>;
-  deleteItem(id: string): Promise<void>;
+  getItems(signal?: AbortSignal): Promise<ItemResponse[]>;
+  getItem(id: string, signal?: AbortSignal): Promise<ItemResponse | null>;
+  createItem(data: Record<string, unknown>, signal?: AbortSignal): Promise<ItemResponse>;
+  deleteItem(id: string, signal?: AbortSignal): Promise<void>;
 }
