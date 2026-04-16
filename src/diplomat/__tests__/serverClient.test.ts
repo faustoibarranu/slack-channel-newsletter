@@ -37,7 +37,7 @@ describe('diplomat/serverClient', () => {
     const result = await fetchItem('5', sc);
 
     expect(result).toEqual({ id: '5', createdAt: '2026-01-01', updatedAt: '2026-01-02', name: 'Test' });
-    expect(sc.getItem).toHaveBeenCalledWith('5');
+    expect(sc.getItem).toHaveBeenCalledWith('5', undefined);
   });
 
   it('fetchItem returns null when not found', async () => {
@@ -55,7 +55,7 @@ describe('diplomat/serverClient', () => {
     const result = await addItem({ title: 'New' }, sc);
 
     expect(result).toEqual({ id: 'x', createdAt: '2026-01-01', updatedAt: '2026-01-01', title: 'New' });
-    expect(sc.createItem).toHaveBeenCalledWith({ title: 'New' });
+    expect(sc.createItem).toHaveBeenCalledWith({ title: 'New' }, undefined);
   });
 
   it('removeItem delegates to serverClient.deleteItem', async () => {
@@ -63,6 +63,6 @@ describe('diplomat/serverClient', () => {
 
     await removeItem('7', sc);
 
-    expect(sc.deleteItem).toHaveBeenCalledWith('7');
+    expect(sc.deleteItem).toHaveBeenCalledWith('7', undefined);
   });
 });

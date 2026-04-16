@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useApi } from '../useApi';
+import { RateLimitError } from '@/infra/httpServerClient';
 
 describe('useApi', () => {
   it('starts with idle state', () => {
@@ -9,6 +10,7 @@ describe('useApi', () => {
     expect(result.current.data).toBeNull();
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeNull();
+    expect(result.current.rateLimited).toBe(false);
   });
 
   it('sets loading then data on success', async () => {
@@ -84,5 +86,37 @@ describe('useApi', () => {
     });
     expect(result.current.error).toBeNull();
     expect(result.current.data).toBe('ok');
+  });
+
+  it('sets rateLimited flag on RateLimitError', async () => {
+    const apiFn = vi.fn().mockRejectedValue(new RateLimitError(5));
+    const { result } = renderHook(() => useApi(apiFn));
+
+    await act(async () => {
+      await result.current.execute();
+    });
+
+    expect(result.current.rateLimited).toBe(true);
+    expect(result.current.error).toBeInstanceOf(RateLimitError);
+  });
+
+  it('clears rateLimited on successful retry', async () => {
+    const apiFn = vi
+      .fn()
+      .mockRejectedValueOnce(new RateLimitError(5))
+      .mockResolvedValueOnce('ok');
+
+    const { result } = renderHook(() => useApi(apiFn));
+
+    await act(async () => {
+      await result.current.execute();
+    });
+    expect(result.current.rateLimited).toBe(true);
+
+    await act(async () => {
+      await result.current.execute();
+    });
+    expect(result.current.rateLimited).toBe(false);
+    expect(result.current.error).toBeNull();
   });
 });
