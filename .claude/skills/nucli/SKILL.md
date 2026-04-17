@@ -19,16 +19,18 @@ Internal reference for Nubank CLI commands used during **AI Lab Webapp Kit**. **
 
 The template's `.npmrc` pins `registry=https://registry.npmjs.org/`. All dependencies are public packages. **npm install never needs private registry auth.**
 
-## Interactive commands — NEVER run automated
+## Interactive commands — handle with care
 
-These commands open a browser or wait for MFA. They **hang silently** in automated/subagent context:
+Some commands open a browser or wait for MFA. They **hang silently** in automated/subagent context if run without input:
 
-| Command | Why it hangs |
-|---------|-------------|
-| `npm login` | Interactive prompt for credentials |
-| `nu auth login` | Browser-based authentication |
+| Command | Why it hangs | Workaround |
+|---------|-------------|------------|
+| `npm login` | Interactive prompt for credentials | Not needed — npm uses public registry |
+| `nu auth login` | Browser-based authentication | Not needed in AI Lab flow |
+| `nu docker install` | Asks `Do you want to continue? [n]/y` | Use `yes y | nu docker install` |
+| `nu docker start` | May ask for confirmation | Use `yes y | nu docker start` |
 
-**None of these are needed in the AI Lab flow.** npm uses the public registry (no auth) and `deploy.sh` gets ECR login from the Platform API automatically — no manual Docker or AWS auth is ever required.
+**Always pipe `yes y |` when running `nu docker install` or `nu docker start`** to auto-confirm prompts. For auth commands (`npm login`, `nu auth login`), these are NOT needed in the AI Lab flow — npm uses the public registry and `deploy.sh` gets ECR login from the Platform API automatically.
 
 If a command hangs (no output 15s+), kill it immediately. Do NOT retry.
 
@@ -83,8 +85,8 @@ nu doctor reset <item>
 | `nu: command not found` | Not a blocker for setup. Only needed for deploy (Docker login). |
 | `nu proj clone` failed | Script auto-falls back to `git clone`, then to bundled template. No action needed. |
 | `git clone` failed (no access) | Script auto-falls back to bundled template. No action needed. |
-| Docker not running | `nu docker start` |
-| Docker not installed | `nu docker install` then `nu docker start` |
+| Docker not running | `yes y | nu docker start` |
+| Docker not installed | `yes y | nu docker install` then `yes y | nu docker start` |
 | General failure | `nu doctor` then `nu update` |
 
 ## Deploy auth

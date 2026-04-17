@@ -91,9 +91,9 @@ if ! command -v docker &>/dev/null; then
   # Method 1: nucli (skipped if SKIP_NUCLI=1)
   if use_nucli; then
     log "Installing Docker via nucli (Colima)..."
-    if nu docker install; then
+    if yes y | nu docker install; then
       log "Starting Docker..."
-      if nu docker start; then
+      if yes y | nu docker start; then
         if wait_for_docker; then
           log "Docker installed and running — OK"
           exit 0
@@ -136,7 +136,7 @@ warn "Docker is installed but not running. Starting..."
 
 # Method 1: nucli (skipped if SKIP_NUCLI=1)
 if use_nucli; then
-  if nu docker start; then
+  if yes y | nu docker start; then
     if wait_for_docker; then
       log "Docker started — OK"
       exit 0

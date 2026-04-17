@@ -33,8 +33,8 @@ lsof -i :8000 2>/dev/null
 docker info
 ```
 
-- **Not running**: Run `nu docker start` and wait for it to be ready.
-- **Not installed**: Tell the user to install Docker first (`nu docker install`). Stop here.
+- **Not running**: Run `yes y | nu docker start` and wait for it to be ready. The `yes y |` auto-confirms any interactive prompts that would otherwise hang the agent.
+- **Not installed**: Run `yes y | nu docker install && yes y | nu docker start`. If that fails, tell the user to install Docker manually (`nu docker install`). Stop here.
 
 ### 3. Check node_modules
 
@@ -131,7 +131,7 @@ Include the **actual URL** with the real project name so the main agent can shar
 |---------|-----|
 | Port 5173 in use | Another dev server is running. Tell the user to stop it first, or check if the app is already available. |
 | Port 8000 in use | DynamoDB Local (or something else) is already on that port. Check `docker ps`. If it is DynamoDB, skip startup. Otherwise tell the user. |
-| Docker not running | Run `nu docker start`. If that fails, tell the user to start Docker Desktop manually. |
+| Docker not running | Run `yes y | nu docker start`. If that fails, tell the user to start Docker Desktop manually. |
 | `npm install` fails | The template's `.npmrc` pins the public registry, so auth issues should not occur. If it still fails, check network connectivity and Node.js version (>= 20). |
 | DynamoDB `create-table` fails | Check the error. If "table already exists", ignore. Otherwise show the error and suggest restarting the Docker container. |
 | `npm run dev` crashes immediately | Check for missing env vars or syntax errors. Show the relevant error output to the user. |
