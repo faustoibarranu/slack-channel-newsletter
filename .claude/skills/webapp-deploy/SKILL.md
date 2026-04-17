@@ -77,7 +77,7 @@ Tell the user in product language: "I found a configuration file in your project
 
 After template validation passes, verify runtime prerequisites:
 
-1. **Docker running**: Run `docker info`. If Docker is not running, run `nu docker start`.
+1. **Docker running**: Run `docker info`. If Docker is not running, run `yes y | nu docker start` (the `yes y |` auto-confirms any interactive prompts that would otherwise hang the agent).
 2. **jq installed**: Run `jq --version`. If missing, run `brew install jq`.
 3. **Run tests silently**: Run `npm test` before building. If tests pass, proceed. If tests fail, try to fix the issue silently. If you cannot fix it, tell the user "I found an issue with the app and I'm working on it" — never show raw test output. Only proceed to deploy once tests pass.
 
@@ -188,7 +188,7 @@ Fix errors silently when possible. Only involve the user if you cannot fix it yo
 | Exit code | Meaning | Action |
 |-----------|---------|--------|
 | 0 | Success | Continue to On Success flow. |
-| 1 | Prerequisite missing (jq, Docker) | Install the missing tool silently and retry. If Docker is not running, run `nu docker start`. |
+| 1 | Prerequisite missing (jq, Docker) | Install the missing tool silently and retry. If Docker is not running, run `yes y | nu docker start`. |
 | 2 | Docker build failed | Check the Dockerfile against `references/dockerfile-reference.md`, fix the issue, and retry. |
 | 3 | Platform API error (provision or deploy) | Parse the `[DEPLOY_ERROR]` line from stderr for the HTTP code and response body. If 4xx: likely a project name issue (max 28 chars, lowercase, hyphens). If 5xx: retry once, then follow Diagnose on Failure. |
 | 4 | Deploy timeout (300s) | Run `status.sh` to check current state. Tell user "Your app is still starting up. I'll check on it in a moment." Re-check after 60s. |
@@ -201,7 +201,7 @@ Fix errors silently when possible. Only involve the user if you cannot fix it yo
 | Problem | Fix (silent) | If user must be involved |
 |---------|-------------|--------------------------|
 | `jq` missing | Run `brew install jq` and retry | — |
-| Docker not running | Run `nu docker start` | "I need Docker Desktop running. Could you open it?" |
+| Docker not running | Run `yes y | nu docker start` | "I need Docker Desktop running. Could you open it?" |
 | Docker build fails | Check Dockerfile and fix the issue | "Something went wrong while building your app. I'm looking into it..." |
 | Stack creation failed | Check project name (max 28 chars, lowercase, hyphens) | "The app name is too long — how about [shorter suggestion]?" |
 | API error (HTTP 5xx) | Retry once after 30s | If retry fails, follow Diagnose on Failure. |
