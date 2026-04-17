@@ -1,0 +1,10 @@
+{
+    "version": 1,
+    "hooks": {
+    "preCompact": [
+      {
+        "command": "./hooks/detect-ai-lab.sh"
+      }
+    ]
+  }
+}
