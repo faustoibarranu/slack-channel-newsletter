@@ -1,81 +1,81 @@
 const es = {
   layout: {
-    title: 'AI Lab App',
+    title: 'Newsletter de Canal',
   },
 
-  welcome: {
-    heroTitle: 'AI Lab Webapp Template',
-    heroDescription:
-      'Crea tu propia aplicación web en AI Hosting — sin necesidad de experiencia en programación. Solo abre este proyecto en tu agente de IA y empieza a describir lo que quieres.',
-    whatsIncluded: 'Qué incluye',
-    gettingStarted: 'Primeros Pasos',
+  landing: {
+    title: 'Newsletters de Canal',
+    subtitle: 'Canales de Slack convertidos en newsletters editoriales',
+    empty: 'Aún no hay newsletters. Vuelve pronto.',
+    items: 'elementos',
+    admin: 'Admin',
+  },
 
-    features: {
-      react: {
-        title: 'React 18',
-        description:
-          'Crea interfaces ricas e interactivas con componentes, hooks y la API moderna de React.',
-      },
-      typescript: {
-        title: 'TypeScript',
-        description:
-          'Tipado de extremo a extremo entre el código del cliente y del servidor, con definiciones de tipo compartidas.',
-      },
-      antDesign: {
-        title: 'Ant Design',
-        description:
-          'Componentes de UI de nivel empresarial — tablas, formularios, modales y más — listos para usar.',
-      },
-      expressApi: {
-        title: 'Express API',
-        description:
-          'Backend Node.js con Express, sirviendo tu API y archivos estáticos bajo BASE_PATH.',
-      },
-      dynamodb: {
-        title: 'DynamoDB',
-        description:
-          'Base de datos NoSQL gestionada con diseño de tabla única, AWS SDK v3 y soporte de desarrollo local.',
-      },
-      docker: {
-        title: 'Docker + Deploy',
-        description:
-          'Dockerfile multi-stage listo para AI Hosting. Despliega con un solo comando.',
-      },
-    },
+  newsletter: {
+    backToChannels: 'Volver a canales',
+    backToTop: 'Ir arriba',
+    noEditions: 'No hay ediciones disponibles para este canal.',
+    tagline: 'Lo más destacado de tu equipo',
+  },
 
-    steps: {
-      openProject: {
-        title: 'Abre este proyecto en tu agente de IA',
-        description:
-          'Abre esta carpeta en <b>Cursor</b> o en <b>Claude Code</b>. El proyecto ya está configurado y listo para usar — no se necesita configuración adicional.',
-      },
-      describe: {
-        title: 'Describe lo que quieres construir',
-        description:
-          'Dile al agente lo que necesitas: <i>"Crea una página que liste ítems de la base de datos"</i>, <i>"Crea un formulario que guarde datos"</i>, o cualquier otra idea. Sé tan específico o vago como quieras.',
-      },
-      preview: {
-        title: 'Previsualiza tu aplicación localmente',
-        description:
-          'Pide al agente: <i>"Ejecuta la aplicación para que pueda verla"</i>. Iniciará un servidor local con DynamoDB Local y podrás ver tu aplicación en el navegador, actualizándose en tiempo real.',
-      },
-      iterate: {
-        title: 'Itera — sigue conversando',
-        description:
-          '¿No te gusta algo? ¿Quieres una nueva funcionalidad? Solo dile al agente: <i>"Cambia los colores"</i>, <i>"Agrega un gráfico"</i>, <i>"Agrega un botón de eliminar"</i>. Sigue hasta que estés satisfecho.',
-      },
-      deploy: {
-        title: 'Despliega en AI Hosting',
-        description:
-          'Cuando estés satisfecho con el resultado, dile al agente: <i>"Despliega mi aplicación"</i>. Compilará la imagen Docker y la desplegará en AI Hosting para que tu equipo pueda usarla.',
-      },
-    },
+  adminLogin: {
+    title: 'Acceso Admin',
+    subtitle: 'Ingresa la contraseña de administrador',
+    placeholder: 'Contraseña',
+    submit: 'Ingresar',
+    error: 'Contraseña incorrecta',
+  },
+
+  admin: {
+    title: 'Panel de Admin',
+    logout: 'Cerrar sesión',
+    apiConfig: 'Configuración de APIs',
+    slackToken: 'Token de Slack',
+    slackTokenPlaceholder: 'xoxb-...',
+    litellmKey: 'API Key de LiteLLM',
+    litellmKeyPlaceholder: 'sk-...',
+    saveConfig: 'Guardar',
+    saved: 'Guardado',
+    configSaved: 'Configuración guardada',
+    configError: 'Error al guardar configuración',
+    channels: 'Canales',
+    addChannel: 'Agregar Canal',
+    addChannelTitle: 'Agregar Canal de Slack',
+    channelName: 'Canal',
+    channelNameLabel: 'Nombre o ID del canal',
+    channelNamePlaceholder: '#nombre-canal o C0123456789',
+    channelNameRequired: 'Ingresa un nombre o ID de canal',
+    promptHints: 'Instrucciones',
+    promptHintsLabel: 'Instrucciones (opcional)',
+    promptHintsPlaceholder: 'Enfócate en anuncios de producto...',
+    lastGenerated: 'Última Generación',
+    editions: 'Ediciones',
+    actions: 'Acciones',
+    never: 'Nunca',
+    noChannels: 'No hay canales configurados',
+    add: 'Agregar',
+    save: 'Guardar',
+    channelAdded: 'Canal agregado',
+    channelUpdated: 'Canal actualizado',
+    channelRemoved: 'Canal eliminado',
+    editChannelTitle: 'Editar #{name}',
+    confirmRemove: '¿Eliminar #{name}? Se borrarán todas las ediciones.',
+    yes: 'Sí',
+    no: 'No',
+    generate: 'Generar',
+    phaseScanning: 'Escaneando Slack',
+    phaseGenerating: 'Generando newsletter',
+    phaseSaving: 'Guardando',
+    phaseDone: 'Listo',
+    generationComplete: 'Newsletter generado exitosamente',
+    generationError: 'Error al generar',
+    noNewMessages: 'No hay mensajes nuevos desde la última edición',
   },
 
   error: {
     title: 'Algo salió mal',
     defaultMessage: 'Ocurrió un error inesperado.',
-    tryAgain: 'Intentar de nuevo',
+    tryAgain: 'Reintentar',
   },
 };
 

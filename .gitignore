@@ -26,6 +26,7 @@ build
 
 # Environment and secrets
 .env
+.ai-lab/.deploy-token
 
 # Project-specific
 .dev-server-port

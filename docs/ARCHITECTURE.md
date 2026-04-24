@@ -296,7 +296,7 @@ await request(app).get('/template-app/api/items').expect(200);
 ## Project structure summary
 
 ```
-template-ai-lab-webapp/
+slack-channel-newsletter/
 ├── server/                      # Backend (CJS, plain JavaScript)
 │   ├── app.js                   # Express factory: createApp(db)
 │   ├── db.js                    # DynamoDB client + CRUD

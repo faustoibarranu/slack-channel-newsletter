@@ -4,7 +4,7 @@ import { usePolling } from '../usePolling';
 import { RateLimitError } from '@/infra/httpServerClient';
 
 beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.useFakeTimers();
 });
 
 afterEach(() => {

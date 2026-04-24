@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'fs';
 
-const basePath = process.env.VITE_BASE_PATH || '/template-app';
+const basePath = process.env.VITE_BASE_PATH || '/slack-channel-newsletter';
 
 function getServerPort(): number {
   try {

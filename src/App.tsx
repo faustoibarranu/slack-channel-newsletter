@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import '@/diplomat/presentation/i18n';
 import { ThemeProvider, useTheme } from '@/diplomat/presentation/context/ThemeContext';
 import { buildTheme } from '@/diplomat/presentation/theme/nuds';
+import { AdminAuthProvider } from '@/diplomat/presentation/context/AdminAuthContext';
 import ErrorBoundary from '@/diplomat/presentation/components/ErrorBoundary';
 import AppRouter from '@/routes';
 
@@ -32,9 +33,11 @@ function ThemedApp() {
     <SystemProvider serverClient={system.serverClient}>
       <ConfigProvider theme={buildTheme(isDark)} locale={antdLocale}>
         <AntApp style={{ height: '100%' }}>
-          <ErrorBoundary>
-            <AppRouter />
-          </ErrorBoundary>
+          <AdminAuthProvider>
+            <ErrorBoundary>
+              <AppRouter />
+            </ErrorBoundary>
+          </AdminAuthProvider>
         </AntApp>
       </ConfigProvider>
     </SystemProvider>

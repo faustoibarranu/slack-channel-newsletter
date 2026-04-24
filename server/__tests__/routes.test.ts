@@ -3,11 +3,33 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 
 const db = {
-  getAllItems: vi.fn(),
-  getItem: vi.fn(),
-  createItem: vi.fn(),
-  deleteItem: vi.fn(),
+  getConfig: vi.fn(),
+  saveConfig: vi.fn(),
+  getAllChannels: vi.fn(),
+  getChannel: vi.fn(),
+  createChannel: vi.fn(),
+  updateChannel: vi.fn(),
+  deleteChannel: vi.fn(),
+  getEditions: vi.fn(),
+  getLatestEdition: vi.fn(),
+  createEdition: vi.fn(),
+  getGenerationStatus: vi.fn(),
+  setGenerationStatus: vi.fn(),
+  deleteGenerationStatus: vi.fn(),
+  getChannelsWithLatestEdition: vi.fn(),
+  close: vi.fn(),
 };
+
+// Mock slack and generate modules (CJS modules need dynamic import mocking)
+vi.mock('../slack', () => ({
+  testAuth: vi.fn().mockResolvedValue({ ok: true }),
+  resolveChannel: vi.fn().mockResolvedValue({ id: 'C123', name: 'test-channel', description: 'Test' }),
+  fetchMessages: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock('../generate', () => ({
+  startGeneration: vi.fn(),
+}));
 
 const { createApp, BASE_PATH } = await import('../app');
 const app = createApp(db);
@@ -15,6 +37,14 @@ const app = createApp(db);
 beforeEach(() => {
   vi.clearAllMocks();
 });
+
+// Helper: login and get a real token
+async function getAdminToken(): Promise<string> {
+  const res = await request(app)
+    .post(`${BASE_PATH}/api/admin/login`)
+    .send({ password: 'slack-newsletter' });
+  return res.body.token;
+}
 
 describe('Health checks', () => {
   it('GET / returns 200', async () => {
@@ -26,85 +56,118 @@ describe('Health checks', () => {
   });
 });
 
-describe(`GET ${BASE_PATH}/api/items`, () => {
-  it('returns items array', async () => {
-    const items = [{ id: '1', name: 'Test' }];
-    db.getAllItems.mockResolvedValue(items);
-
-    const res = await request(app).get(`${BASE_PATH}/api/items`).expect(200);
-    expect(res.body).toEqual(items);
-    expect(db.getAllItems).toHaveBeenCalledOnce();
+describe('Public API', () => {
+  it('GET /api/channels returns channel list', async () => {
+    db.getChannelsWithLatestEdition.mockResolvedValue([
+      { channelId: 'C123', channelName: 'test', lastGenerated: '2026-01-01' },
+    ]);
+    const res = await request(app).get(`${BASE_PATH}/api/channels`).expect(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].channel_name).toBe('test');
   });
 
-  it('returns 500 on db error', async () => {
-    db.getAllItems.mockRejectedValue(new Error('db fail'));
-
-    const res = await request(app).get(`${BASE_PATH}/api/items`).expect(500);
-    expect(res.body).toEqual({ error: 'Failed to fetch items' });
+  it('GET /api/channels/:id/editions returns editions without htmlContent', async () => {
+    db.getChannel.mockResolvedValue({ channelId: 'C123', channelName: 'test' });
+    db.getEditions.mockResolvedValue([
+      { editionNumber: 1, generatedAt: '2026-01-01', itemCount: 5, htmlContent: '<html></html>' },
+    ]);
+    const res = await request(app).get(`${BASE_PATH}/api/channels/C123/editions`).expect(200);
+    expect(res.body.editions).toHaveLength(1);
+    expect(res.body.editions[0].htmlContent).toBeUndefined();
   });
 });
 
-describe(`POST ${BASE_PATH}/api/items`, () => {
-  it('creates item and returns 201', async () => {
-    const created = { id: 'abc', name: 'New', createdAt: '2026-01-01' };
-    db.createItem.mockResolvedValue(created);
-
+describe('Admin auth', () => {
+  it('POST /api/admin/login succeeds with correct password', async () => {
     const res = await request(app)
-      .post(`${BASE_PATH}/api/items`)
-      .send({ name: 'New' })
-      .expect(201);
-
-    expect(res.body).toEqual(created);
-    expect(db.createItem).toHaveBeenCalledWith({ name: 'New' });
+      .post(`${BASE_PATH}/api/admin/login`)
+      .send({ password: 'slack-newsletter' })
+      .expect(200);
+    expect(res.body.token).toBeTruthy();
+    expect(typeof res.body.token).toBe('string');
   });
 
-  it('returns 500 on db error', async () => {
-    db.createItem.mockRejectedValue(new Error('db fail'));
+  it('POST /api/admin/login fails with wrong password', async () => {
+    await request(app)
+      .post(`${BASE_PATH}/api/admin/login`)
+      .send({ password: 'wrong' })
+      .expect(401);
+  });
 
+  it('Admin routes require authentication', async () => {
+    await request(app).get(`${BASE_PATH}/api/admin/config`).expect(401);
+    await request(app).get(`${BASE_PATH}/api/admin/channels`).expect(401);
+  });
+});
+
+describe('Admin API (authenticated)', () => {
+  let token: string;
+
+  beforeEach(async () => {
+    token = await getAdminToken();
+  });
+
+  it('GET /api/admin/config returns masked config', async () => {
+    db.getConfig.mockResolvedValue({ slackToken: 'xoxb-123', anthropicKey: 'sk-ant-456' });
     const res = await request(app)
-      .post(`${BASE_PATH}/api/items`)
-      .send({ name: 'Fail' })
-      .expect(500);
-
-    expect(res.body).toEqual({ error: 'Failed to create item' });
-  });
-});
-
-describe(`GET ${BASE_PATH}/api/items/:id`, () => {
-  it('returns item when found', async () => {
-    const item = { id: '123', name: 'Found' };
-    db.getItem.mockResolvedValue(item);
-
-    const res = await request(app).get(`${BASE_PATH}/api/items/123`).expect(200);
-    expect(res.body).toEqual(item);
-    expect(db.getItem).toHaveBeenCalledWith('123');
+      .get(`${BASE_PATH}/api/admin/config`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(res.body.slack_token_set).toBe(true);
+    expect(res.body.anthropic_key_set).toBe(true);
   });
 
-  it('returns 404 when not found', async () => {
-    db.getItem.mockResolvedValue(null);
-
-    const res = await request(app).get(`${BASE_PATH}/api/items/missing`).expect(404);
-    expect(res.body).toEqual({ error: 'Not found' });
+  it('GET /api/admin/channels returns channels with counts', async () => {
+    db.getAllChannels.mockResolvedValue([{ channelId: 'C123', channelName: 'test' }]);
+    db.getEditions.mockResolvedValue([{ editionNumber: 1, generatedAt: '2026-01-01' }]);
+    const res = await request(app)
+      .get(`${BASE_PATH}/api/admin/channels`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(res.body[0].edition_count).toBe(1);
   });
 
-  it('returns 500 on db error', async () => {
-    db.getItem.mockRejectedValue(new Error('db fail'));
-
-    await request(app).get(`${BASE_PATH}/api/items/err`).expect(500);
-  });
-});
-
-describe(`DELETE ${BASE_PATH}/api/items/:id`, () => {
-  it('returns 204 on success', async () => {
-    db.deleteItem.mockResolvedValue(undefined);
-
-    await request(app).delete(`${BASE_PATH}/api/items/123`).expect(204);
-    expect(db.deleteItem).toHaveBeenCalledWith('123');
+  it('POST /api/admin/channels requires channelNameOrId', async () => {
+    await request(app)
+      .post(`${BASE_PATH}/api/admin/channels`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({})
+      .expect(400);
   });
 
-  it('returns 500 on db error', async () => {
-    db.deleteItem.mockRejectedValue(new Error('db fail'));
+  it('POST /api/admin/channels requires Slack token configured', async () => {
+    db.getConfig.mockResolvedValue(null);
+    await request(app)
+      .post(`${BASE_PATH}/api/admin/channels`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ channelNameOrId: '#test-channel' })
+      .expect(400);
+  });
 
-    await request(app).delete(`${BASE_PATH}/api/items/err`).expect(500);
+  it('DELETE /api/admin/channels/:id removes a channel', async () => {
+    db.deleteChannel.mockResolvedValue(undefined);
+    await request(app)
+      .delete(`${BASE_PATH}/api/admin/channels/C123`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(204);
+    expect(db.deleteChannel).toHaveBeenCalledWith('C123');
+  });
+
+  it('POST /api/admin/channels/:id/generate returns 202', async () => {
+    db.getChannel.mockResolvedValue({ channelId: 'C123' });
+    db.getGenerationStatus.mockResolvedValue(null);
+    await request(app)
+      .post(`${BASE_PATH}/api/admin/channels/C123/generate`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(202);
+  });
+
+  it('GET /api/admin/channels/:id/generate/status returns idle when no status', async () => {
+    db.getGenerationStatus.mockResolvedValue(null);
+    const res = await request(app)
+      .get(`${BASE_PATH}/api/admin/channels/C123/generate/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(res.body.status).toBe('idle');
   });
 });

@@ -1,0 +1,8 @@
+{
+  "node": true,
+  "docker": true,
+  "jq": true,
+  "aws-cli": true,
+  "nucli": true,
+  "git": true
+}

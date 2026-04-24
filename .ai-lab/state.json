@@ -1,3 +1,59 @@
 {
-  "template": true
+  "template": true,
+  "projectName": "slack-channel-newsletter",
+  "planning": {
+    "completed": true,
+    "designApproved": true,
+    "uiApproach": "ant-design",
+    "answers": {
+      "appName": "Slack Channel Newsletter",
+      "description": "Turn Slack channels into substack-style editorial newsletters. Admin configures channels and generates newsletters on demand via Claude (Anthropic API). Public reader view with channel cards landing page and date-navigable newsletter editions.",
+      "goals": [
+        "Admin: configure Slack + Anthropic API keys",
+        "Admin: manage multiple Slack channels with per-channel prompt hints",
+        "Admin: manually trigger newsletter generation per channel",
+        "User: browse channel cards landing page",
+        "User: read newsletter editions with date picker navigation (last 5)",
+        "Newsletter generation: scan Slack, filter/categorize, web enrichment, generate HTML via Claude"
+      ],
+      "screens": [
+        "Landing page (channel cards grid)",
+        "Newsletter reader (single channel, date picker, editorial layout)",
+        "Admin login (password prompt)",
+        "Admin dashboard (API config, channel management, generation)"
+      ],
+      "dataModel": [
+        "APIConfig: slackToken, anthropicKey",
+        "Channel: channelId, channelName, promptHints, createdAt",
+        "Edition: channelId, editionNumber, generatedAt, itemCount, categories, htmlContent, slackTimestamp"
+      ]
+    }
+  },
+  "setup": {
+    "completed": true,
+    "initialized": true,
+    "environmentReady": true,
+    "templateCloned": true,
+    "currentStep": "customized"
+  },
+  "flow": {
+    "currentPhase": "development",
+    "completedPhases": [
+      "planning",
+      "setup"
+    ],
+    "buildStatus": "initial-build-complete"
+  },
+  "webapp": {
+    "projectName": "slack-channel-newsletter",
+    "localRunning": true,
+    "firstDeployDate": "2026-04-22",
+    "deployed": true,
+    "deployUrl": "https://ai-lab.nubankdev.com/slack-channel-newsletter/"
+  },
+  "lastDeploy": {
+    "date": "2026-04-22",
+    "reason": "Logout redirect fix and acronym title-casing fix"
+  },
+  "token": "9e09acd3-a80c-4429-8ed0-0622ffd554b9"
 }
