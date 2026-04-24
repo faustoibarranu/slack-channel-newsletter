@@ -6,6 +6,7 @@ const {
   DeleteCommand,
   QueryCommand,
   BatchWriteCommand,
+  ScanCommand,
 } = require('@aws-sdk/lib-dynamodb');
 const { v4: uuidv4 } = require('uuid');
 
@@ -235,6 +236,33 @@ async function getChannelsWithLatestEdition() {
   return results;
 }
 
+// --- Database Export / Import ---
+
+async function exportAll() {
+  const items = [];
+  let lastKey;
+  do {
+    const params = { TableName: TABLE };
+    if (lastKey) params.ExclusiveStartKey = lastKey;
+    const result = await client.send(new ScanCommand(params));
+    if (result.Items) items.push(...result.Items);
+    lastKey = result.LastEvaluatedKey;
+  } while (lastKey);
+  return items;
+}
+
+async function importAll(items) {
+  for (let i = 0; i < items.length; i += 25) {
+    const batch = items.slice(i, i + 25).map((item) => ({
+      PutRequest: { Item: item },
+    }));
+    await client.send(
+      new BatchWriteCommand({ RequestItems: { [TABLE]: batch } }),
+    );
+  }
+  return items.length;
+}
+
 function close() {
   raw.destroy();
 }
@@ -254,5 +282,7 @@ module.exports = {
   setGenerationStatus,
   deleteGenerationStatus,
   getChannelsWithLatestEdition,
+  exportAll,
+  importAll,
   close,
 };

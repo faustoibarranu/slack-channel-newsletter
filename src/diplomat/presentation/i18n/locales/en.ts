@@ -49,6 +49,7 @@ const en = {
     channelNameLabel: 'Channel name or ID',
     channelNamePlaceholder: '#channel-name or C0123456789',
     channelNameRequired: 'Please enter a channel name or ID',
+    channelNameHint: 'Tip: If the name isn\'t found, open the channel in Slack → click the channel name at the top → copy the Channel ID (starts with C).',
     promptHints: 'Prompt Hints',
     promptHintsLabel: 'Prompt hints (optional)',
     promptHintsPlaceholder: 'Focus on product announcements and skip bot messages...',
@@ -76,6 +77,19 @@ const en = {
     generationComplete: 'Newsletter generated successfully',
     generationError: 'Generation failed',
     noNewMessages: 'No new messages since the last edition',
+
+    // Database
+    database: 'Database',
+    downloadBackup: 'Download Backup',
+    restoreBackup: 'Restore from Backup',
+    downloading: 'Downloading...',
+    restoring: 'Restoring...',
+    backupDownloaded: 'Backup downloaded',
+    backupFailed: 'Failed to download backup',
+    restoreSuccess: '#{count} items restored successfully',
+    restoreFailed: 'Failed to restore backup',
+    confirmRestore: 'This will overwrite existing data with the backup. Continue?',
+    invalidBackupFile: 'Invalid backup file. Must be a JSON array.',
   },
 
   error: {

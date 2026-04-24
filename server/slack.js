@@ -31,21 +31,30 @@ async function resolveChannel(token, nameOrId) {
     }
   }
 
-  // Search by name — use conversations.list but limit pagination
+  // Search by name — paginate through all public channels
   const name = cleaned.toLowerCase();
   let cursor;
   let pages = 0;
-  const MAX_PAGES = 5; // Don't paginate forever
+
+  console.log(`Resolving channel by name: "${name}"`);
 
   do {
-    const result = await client.conversations.list({
-      types: 'public_channel',
-      limit: 200,
-      cursor,
-      exclude_archived: true,
-    });
+    let result;
+    try {
+      result = await client.conversations.list({
+        types: 'public_channel',
+        limit: 200,
+        cursor,
+        exclude_archived: true,
+      });
+    } catch (err) {
+      console.error(`conversations.list failed on page ${pages + 1}: ${err.data?.error || err.message}`);
+      throw err;
+    }
+
     const match = (result.channels || []).find((c) => c.name === name);
     if (match) {
+      console.log(`Found channel "${name}" on page ${pages + 1}: ${match.id}`);
       return {
         id: match.id,
         name: match.name,
@@ -54,8 +63,9 @@ async function resolveChannel(token, nameOrId) {
     }
     cursor = result.response_metadata?.next_cursor;
     pages++;
-  } while (cursor && pages < MAX_PAGES);
+  } while (cursor);
 
+  console.log(`Channel "${name}" not found after searching ${pages} page(s)`);
   return null;
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import {
   Card, Input, Button, Typography, Flex, Table, Tag, Modal, Form,
@@ -7,7 +7,8 @@ import {
 import {
   SaveOutlined, PlusOutlined, EditOutlined, DeleteOutlined,
   ThunderboltOutlined, LogoutOutlined, CheckCircleOutlined,
-  SettingOutlined,
+  SettingOutlined, DownloadOutlined, UploadOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +20,7 @@ import {
   updateChannel as updateChannelApi, deleteChannel as deleteChannelApi,
   triggerGeneration, fetchGenerationStatus,
   adminLogout as adminLogoutApi,
+  exportDatabase, importDatabase,
 } from '@/diplomat/serverClient';
 import type { Channel } from '@/models';
 import type { Config } from '@/models';
@@ -57,6 +59,11 @@ export default function AdminPage() {
   // Generation state
   const [generatingChannelId, setGeneratingChannelId] = useState<string | null>(null);
   const [genStatus, setGenStatus] = useState<GenerationStatus | null>(null);
+
+  // Database backup/restore state
+  const [downloadingBackup, setDownloadingBackup] = useState(false);
+  const [restoringBackup, setRestoringBackup] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load initial data
   useEffect(() => {
@@ -193,6 +200,61 @@ export default function AdminPage() {
       setGeneratingChannelId(null);
       setGenStatus(null);
     }
+  };
+
+  // Download backup
+  const handleDownloadBackup = async () => {
+    setDownloadingBackup(true);
+    try {
+      const blob = await exportDatabase(serverClient);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      a.href = url;
+      a.download = `backup-${timestamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      messageApi.success(t('admin.backupDownloaded'));
+    } catch (err) {
+      messageApi.error(err instanceof Error ? err.message : t('admin.backupFailed'));
+    } finally {
+      setDownloadingBackup(false);
+    }
+  };
+
+  // Restore from backup
+  const handleRestoreFile = async (file: File) => {
+    try {
+      const text = await file.text();
+      const data: unknown = JSON.parse(text);
+      if (!Array.isArray(data)) {
+        messageApi.error(t('admin.invalidBackupFile'));
+        return;
+      }
+      Modal.confirm({
+        title: t('admin.restoreBackup'),
+        content: t('admin.confirmRestore'),
+        okText: t('admin.yes'),
+        cancelText: t('admin.no'),
+        onOk: async () => {
+          setRestoringBackup(true);
+          try {
+            const result = await importDatabase(data, serverClient);
+            messageApi.success(t('admin.restoreSuccess', { count: String(result.imported) }));
+            loadChannels();
+            fetchConfig(serverClient).then(setConfig).catch(console.error);
+          } catch (err) {
+            messageApi.error(err instanceof Error ? err.message : t('admin.restoreFailed'));
+          } finally {
+            setRestoringBackup(false);
+          }
+        },
+      });
+    } catch {
+      messageApi.error(t('admin.invalidBackupFile'));
+    }
+    // Reset file input so the same file can be selected again
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   // Logout
@@ -396,6 +458,39 @@ export default function AdminPage() {
         />
       </Card>
 
+      {/* Database Backup / Restore */}
+      <Card
+        title={<><DatabaseOutlined style={{ marginRight: 8 }} />{t('admin.database')}</>}
+        size="small"
+      >
+        <Flex gap={12}>
+          <Button
+            icon={<DownloadOutlined />}
+            loading={downloadingBackup}
+            onClick={handleDownloadBackup}
+          >
+            {t('admin.downloadBackup')}
+          </Button>
+          <Button
+            icon={<UploadOutlined />}
+            loading={restoringBackup}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t('admin.restoreBackup')}
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleRestoreFile(file);
+            }}
+          />
+        </Flex>
+      </Card>
+
       {/* Add Channel Modal */}
       <Modal
         title={t('admin.addChannelTitle')}
@@ -410,6 +505,7 @@ export default function AdminPage() {
             name="channelNameOrId"
             label={t('admin.channelNameLabel')}
             rules={[{ required: true, message: t('admin.channelNameRequired') }]}
+            extra={<Text type="secondary" style={{ fontSize: 12 }}>{t('admin.channelNameHint')}</Text>}
           >
             <Input placeholder={t('admin.channelNamePlaceholder')} />
           </Form.Item>

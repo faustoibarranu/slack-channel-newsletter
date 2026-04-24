@@ -45,6 +45,7 @@ const ptBR = {
     channelNameLabel: 'Nome ou ID do canal',
     channelNamePlaceholder: '#nome-canal ou C0123456789',
     channelNameRequired: 'Digite um nome ou ID de canal',
+    channelNameHint: 'Dica: Se o nome não for encontrado, abra o canal no Slack → clique no nome do canal no topo → copie o ID do canal (começa com C).',
     promptHints: 'Instruções',
     promptHintsLabel: 'Instruções (opcional)',
     promptHintsPlaceholder: 'Foque em anúncios de produto...',
@@ -70,6 +71,19 @@ const ptBR = {
     generationComplete: 'Newsletter gerada com sucesso',
     generationError: 'Erro ao gerar',
     noNewMessages: 'Sem mensagens novas desde a última edição',
+
+    // Database
+    database: 'Banco de Dados',
+    downloadBackup: 'Baixar Backup',
+    restoreBackup: 'Restaurar Backup',
+    downloading: 'Baixando...',
+    restoring: 'Restaurando...',
+    backupDownloaded: 'Backup baixado',
+    backupFailed: 'Erro ao baixar backup',
+    restoreSuccess: '#{count} itens restaurados com sucesso',
+    restoreFailed: 'Erro ao restaurar backup',
+    confirmRestore: 'Isso sobrescreverá os dados existentes com o backup. Continuar?',
+    invalidBackupFile: 'Arquivo de backup inválido. Deve ser um array JSON.',
   },
 
   error: {

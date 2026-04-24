@@ -27,4 +27,8 @@ export interface ServerClient {
   // Admin generation
   triggerGeneration(channelId: string, signal?: AbortSignal): Promise<void>;
   getGenerationStatus(channelId: string, signal?: AbortSignal): Promise<GenerationStatusResponse>;
+
+  // Admin database
+  exportDatabase(signal?: AbortSignal): Promise<Blob>;
+  importDatabase(data: unknown[], signal?: AbortSignal): Promise<{ imported: number }>;
 }

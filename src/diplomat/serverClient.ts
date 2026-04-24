@@ -111,6 +111,23 @@ export async function deleteChannel(
   return serverClient.deleteChannel(channelId, signal);
 }
 
+// --- Admin database ---
+
+export async function exportDatabase(
+  serverClient: ServerClient,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  return serverClient.exportDatabase(signal);
+}
+
+export async function importDatabase(
+  data: unknown[],
+  serverClient: ServerClient,
+  signal?: AbortSignal,
+): Promise<{ imported: number }> {
+  return serverClient.importDatabase(data, signal);
+}
+
 // --- Admin generation ---
 
 export async function triggerGeneration(

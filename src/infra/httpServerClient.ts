@@ -218,5 +218,24 @@ export function createServerClient(): ServerClient {
         { signal, headers },
       );
     },
+
+    // Admin database
+    exportDatabase: async (signal) => {
+      const token = getAdminToken();
+      const headers: Record<string, string> = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(api('/admin/db/export'), { signal, headers });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error((body as Record<string, string>).error ?? `HTTP ${res.status}`);
+      }
+      return res.blob();
+    },
+    importDatabase: (data, signal) =>
+      adminRequest<{ imported: number }>('/admin/db/import', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        signal,
+      }),
   };
 }

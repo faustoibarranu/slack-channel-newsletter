@@ -44,16 +44,21 @@
     ],
     "buildStatus": "initial-build-complete"
   },
+  "lastDeploy": {
+    "date": "2026-04-24",
+    "reason": "Re-deploy",
+    "expiresDate": "2026-05-07"
+  },
+  "currentDeploy": {
+    "date": "2026-04-24",
+    "expiresDate": "2026-05-07"
+  },
   "webapp": {
     "projectName": "slack-channel-newsletter",
     "localRunning": true,
     "firstDeployDate": "2026-04-22",
     "deployed": true,
     "deployUrl": "https://ai-lab.nubankdev.com/slack-channel-newsletter/"
-  },
-  "lastDeploy": {
-    "date": "2026-04-22",
-    "reason": "Logout redirect fix and acronym title-casing fix"
   },
   "token": "9e09acd3-a80c-4429-8ed0-0622ffd554b9"
 }

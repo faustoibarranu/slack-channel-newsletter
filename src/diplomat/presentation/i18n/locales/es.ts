@@ -45,6 +45,7 @@ const es = {
     channelNameLabel: 'Nombre o ID del canal',
     channelNamePlaceholder: '#nombre-canal o C0123456789',
     channelNameRequired: 'Ingresa un nombre o ID de canal',
+    channelNameHint: 'Consejo: Si no se encuentra el nombre, abre el canal en Slack → haz clic en el nombre del canal arriba → copia el ID del canal (empieza con C).',
     promptHints: 'Instrucciones',
     promptHintsLabel: 'Instrucciones (opcional)',
     promptHintsPlaceholder: 'Enfócate en anuncios de producto...',
@@ -70,6 +71,19 @@ const es = {
     generationComplete: 'Newsletter generado exitosamente',
     generationError: 'Error al generar',
     noNewMessages: 'No hay mensajes nuevos desde la última edición',
+
+    // Database
+    database: 'Base de Datos',
+    downloadBackup: 'Descargar Respaldo',
+    restoreBackup: 'Restaurar Respaldo',
+    downloading: 'Descargando...',
+    restoring: 'Restaurando...',
+    backupDownloaded: 'Respaldo descargado',
+    backupFailed: 'Error al descargar respaldo',
+    restoreSuccess: '#{count} elementos restaurados exitosamente',
+    restoreFailed: 'Error al restaurar respaldo',
+    confirmRestore: 'Esto sobrescribirá los datos existentes con el respaldo. ¿Continuar?',
+    invalidBackupFile: 'Archivo de respaldo inválido. Debe ser un array JSON.',
   },
 
   error: {

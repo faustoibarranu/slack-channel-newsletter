@@ -219,7 +219,9 @@ function createApp(db) {
         return res.status(400).json({ error: `Slack API error: ${slackError}${needed}` });
       }
       if (!resolved) {
-        return res.status(404).json({ error: 'Channel not found or bot does not have access' });
+        return res.status(404).json({
+          error: 'Channel not found. Try entering the channel ID instead (open channel details in Slack → copy the ID starting with C).',
+        });
       }
 
       // Check if already added
@@ -297,6 +299,42 @@ function createApp(db) {
     } catch (err) {
       console.error('GET /api/admin/channels/:id/generate/status error:', err);
       res.status(500).json({ error: 'Failed to fetch generation status' });
+    }
+  });
+
+  // ===== DATABASE EXPORT / IMPORT =====
+
+  // Export entire database as JSON
+  app.get(`${BASE_PATH}/api/admin/db/export`, requireAdmin, async (_req, res) => {
+    try {
+      const items = await db.exportAll();
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      res.setHeader('Content-Disposition', `attachment; filename=backup-${timestamp}.json`);
+      res.json(items);
+    } catch (err) {
+      console.error('GET /api/admin/db/export error:', err);
+      res.status(500).json({ error: 'Failed to export database' });
+    }
+  });
+
+  // Import database from JSON
+  app.post(`${BASE_PATH}/api/admin/db/import`, requireAdmin, async (req, res) => {
+    try {
+      const items = req.body;
+      if (!Array.isArray(items)) {
+        return res.status(400).json({ error: 'Request body must be a JSON array' });
+      }
+      // Validate each item has PK and SK
+      for (const item of items) {
+        if (!item.PK || !item.SK) {
+          return res.status(400).json({ error: 'Each item must have PK and SK fields' });
+        }
+      }
+      const count = await db.importAll(items);
+      res.json({ imported: count });
+    } catch (err) {
+      console.error('POST /api/admin/db/import error:', err);
+      res.status(500).json({ error: 'Failed to import database' });
     }
   });
 
